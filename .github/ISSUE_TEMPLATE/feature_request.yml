@@ -1,0 +1,33 @@
+name: Feature Request
+description: Propose a new feature or enhancement for UniChat
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Target Module
+      options:
+        - Messaging & Groups
+        - Smart Academic Notice Center
+        - Academic Planner & Calendar
+        - Notifications & Push (FCM)
+        - University & Academic Management
+        - Admin / Teacher Dashboard
+        - Mobile App (Flutter)
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Motivation
+      description: What student, teacher, or administrator workflow does this improve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the API, UI, or behavioral changes you have in mind.
+    validations:
+      required: true
