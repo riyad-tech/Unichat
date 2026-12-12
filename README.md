@@ -15,10 +15,12 @@
     <img src="https://img.shields.io/badge/Flutter-Android_%26_iOS-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter" />
     <img src="https://img.shields.io/badge/MySQL-8.4-4479A1?style=flat-square&logo=mysql&logoColor=white" alt="MySQL 8.4" />
     <img src="https://img.shields.io/badge/Tests-66_Passed_(769_Assertions)-22C55E?style=flat-square" alt="PHPUnit 66 Passed" />
+    <a href="https://riyad-tech.github.io/Unichat/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-EF7E5A?style=flat-square&logo=githubpages&logoColor=white" alt="Live Demo" /></a>
     <img src="https://img.shields.io/badge/License-MIT-20242A?style=flat-square" alt="MIT License" />
   </p>
 
   <p>
+    <a href="https://riyad-tech.github.io/Unichat/"><strong>🚀 Live Interactive Demo</strong></a> •
     <a href="#ui-previews">Previews</a> •
     <a href="#key-features">Features</a> •
     <a href="#system-architecture">Architecture</a> •
