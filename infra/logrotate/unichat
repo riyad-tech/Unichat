@@ -1,0 +1,11 @@
+/var/log/unichat/*.log /var/lib/docker/volumes/unichat-prod_backend_logs/_data/*.log /var/lib/docker/volumes/unichat-prod_nginx_logs/_data/*.log {
+    daily
+    missingok
+    rotate 14
+    compress
+    delaycompress
+    notifempty
+    copytruncate
+    dateext
+    create 0640 root adm
+}

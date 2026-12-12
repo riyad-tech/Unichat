@@ -1,0 +1,150 @@
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: unichat-nginx
+    ports:
+      - "${APP_HTTP_PORT:-8080}:80"
+    volumes:
+      - ./apps/backend:/var/www/html
+      - ./infra/docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - backend
+      - reverb
+    networks:
+      - unichat
+
+  backend:
+    build:
+      context: ./infra/docker/php
+      dockerfile: Dockerfile
+    container_name: unichat-backend
+    working_dir: /var/www/html
+    volumes:
+      - ./apps/backend:/var/www/html
+    env_file:
+      - ./apps/backend/.env
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - unichat
+
+  reverb:
+    build:
+      context: ./infra/docker/php
+      dockerfile: Dockerfile
+    container_name: unichat-reverb
+    working_dir: /var/www/html
+    command: php artisan reverb:start --host=0.0.0.0 --port=8080
+    ports:
+      - "${REVERB_EXTERNAL_PORT:-8081}:8080"
+    volumes:
+      - ./apps/backend:/var/www/html
+    env_file:
+      - ./apps/backend/.env
+    depends_on:
+      - backend
+      - redis
+    networks:
+      - unichat
+
+  queue:
+    build:
+      context: ./infra/docker/php
+      dockerfile: Dockerfile
+    container_name: unichat-queue
+    working_dir: /var/www/html
+    command: php artisan queue:work redis --sleep=1 --tries=3 --max-time=3600
+    volumes:
+      - ./apps/backend:/var/www/html
+    env_file:
+      - ./apps/backend/.env
+    depends_on:
+      - backend
+      - redis
+      - mysql
+    networks:
+      - unichat
+
+  scheduler:
+    build:
+      context: ./infra/docker/php
+      dockerfile: Dockerfile
+    container_name: unichat-scheduler
+    working_dir: /var/www/html
+    command: php artisan schedule:work
+    volumes:
+      - ./apps/backend:/var/www/html
+    env_file:
+      - ./apps/backend/.env
+    depends_on:
+      - backend
+      - mysql
+    networks:
+      - unichat
+
+  mysql:
+    image: mysql:8.4
+    container_name: unichat-mysql
+    ports:
+      - "${MYSQL_EXTERNAL_PORT:-3306}:3306"
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-unichat}
+      MYSQL_USER: ${DB_USERNAME:-unichat}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-unichat_secret}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_secret}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+00:00
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-root_secret}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - unichat
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: unichat-redis
+    ports:
+      - "${REDIS_EXTERNAL_PORT:-6379}:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - unichat
+
+  minio:
+    image: minio/minio:latest
+    container_name: unichat-minio
+    ports:
+      - "${MINIO_API_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    environment:
+      MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID:-unichat}
+      MINIO_ROOT_PASSWORD: ${AWS_SECRET_ACCESS_KEY:-unichat_minio_secret}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - unichat
+
+volumes:
+  mysql_data:
+  redis_data:
+  minio_data:
+
+networks:
+  unichat:
+    driver: bridge

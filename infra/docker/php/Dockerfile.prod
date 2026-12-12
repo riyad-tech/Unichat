@@ -1,0 +1,76 @@
+# syntax=docker/dockerfile:1.7
+
+FROM composer:2.8 AS vendor
+WORKDIR /app
+COPY apps/backend/composer.json apps/backend/composer.lock ./
+RUN composer install \
+    --no-dev \
+    --no-interaction \
+    --no-progress \
+    --prefer-dist \
+    --optimize-autoloader \
+    --no-scripts
+
+FROM php:8.4-fpm-alpine AS runtime
+
+RUN apk add --no-cache \
+    icu-libs \
+    libzip \
+    libpng \
+    libjpeg-turbo \
+    freetype \
+    oniguruma \
+    fcgi \
+    tzdata \
+    && apk add --no-cache --virtual .build-deps \
+    $PHPIZE_DEPS \
+    icu-dev \
+    libzip-dev \
+    libpng-dev \
+    libjpeg-turbo-dev \
+    freetype-dev \
+    oniguruma-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j$(nproc) \
+    pdo_mysql \
+    mbstring \
+    intl \
+    bcmath \
+    pcntl \
+    sockets \
+    zip \
+    gd \
+    opcache \
+    && pecl install redis \
+    && docker-php-ext-enable redis \
+    && apk del .build-deps
+
+ENV TZ=UTC
+
+COPY infra/php/opcache-prod.ini /usr/local/etc/php/conf.d/99-unichat-prod.ini
+
+WORKDIR /var/www/html
+
+COPY --chown=www-data:www-data apps/backend /var/www/html
+COPY --from=vendor --chown=www-data:www-data /app/vendor /var/www/html/vendor
+
+# Never bake local .env or test artifacts into production images
+RUN rm -f /var/www/html/.env /var/www/html/.env.testing \
+    && mkdir -p \
+        /var/www/html/storage/app/private \
+        /var/www/html/storage/framework/cache/data \
+        /var/www/html/storage/framework/sessions \
+        /var/www/html/storage/framework/views \
+        /var/www/html/storage/logs \
+        /var/www/html/bootstrap/cache \
+    && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
+    && chmod -R 0775 /var/www/html/storage /var/www/html/bootstrap/cache
+
+USER www-data
+
+EXPOSE 9000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD php -r 'exit(is_readable("/var/www/html/artisan") ? 0 : 1);'
+
+CMD ["php-fpm"]

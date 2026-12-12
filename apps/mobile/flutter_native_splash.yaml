@@ -1,0 +1,17 @@
+# Run after placing branding logos:
+# dart run flutter_native_splash:create --path=flutter_native_splash.yaml
+flutter_native_splash:
+  color: "#F6F8FB"
+  color_dark: "#0B1120"
+  image: "assets/branding/splash_logo_light.png"
+  image_dark: "assets/branding/splash_logo_dark.png"
+  android_12:
+    color: "#F6F8FB"
+    color_dark: "#0B1120"
+    icon_background_color: "#1D4ED8"
+    icon_background_color_dark: "#1E3A8A"
+    image: "assets/branding/splash_logo_light.png"
+    image_dark: "assets/branding/splash_logo_dark.png"
+  ios: true
+  android: true
+  web: false

@@ -1,0 +1,70 @@
+# OS & Editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+infra/secrets/
+key.properties
+*.pem
+*.key
+*.p12
+*.jks
+google-services.json
+GoogleService-Info.plist
+
+# Node / JS / TS
+node_modules/
+.next/
+out/
+dist/
+build/
+.turbo/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.tsbuildinfo
+
+# PHP / Laravel
+apps/backend/vendor/
+apps/backend/bootstrap/cache/*.php
+apps/backend/storage/*.key
+apps/backend/storage/framework/cache/*
+apps/backend/storage/framework/sessions/*
+apps/backend/storage/framework/views/*
+apps/backend/storage/logs/*.log
+apps/backend/public/hot
+apps/backend/public/storage
+apps/backend/.phpunit.result.cache
+apps/backend/Homestead.json
+apps/backend/Homestead.yaml
+
+# Flutter / Dart
+apps/mobile/.dart_tool/
+apps/mobile/.flutter-plugins
+apps/mobile/.flutter-plugins-dependencies
+apps/mobile/.packages
+apps/mobile/build/
+apps/mobile/ios/Pods/
+apps/mobile/ios/.symlinks/
+apps/mobile/android/.gradle/
+apps/mobile/android/local.properties
+apps/mobile/coverage/
+
+# Logs & Temp
+*.log
+*.sqlite
+*.sqlite-journal
+apps/backend/database/*.sqlite
+apps/backend/storage/app/private/*
+!apps/backend/storage/app/private/.gitignore
+tmp/
+.tmp/

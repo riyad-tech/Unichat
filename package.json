@@ -1,0 +1,28 @@
+{
+  "name": "unichat-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "UniChat — Multi-University Communication and Academic Management Platform",
+  "engines": {
+    "node": ">=24.0.0",
+    "npm": ">=11.0.0"
+  },
+  "workspaces": [
+    "apps/web",
+    "apps/admin",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=@unichat/web",
+    "dev:admin": "npm run dev --workspace=@unichat/admin",
+    "build:web": "npm run build --workspace=@unichat/web",
+    "build:admin": "npm run build --workspace=@unichat/admin",
+    "build:packages": "npm run build --workspace=@unichat/api-types --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "backend:test": "cd apps/backend && php artisan test",
+    "backend:serve": "cd apps/backend && php artisan serve",
+    "backend:reverb": "cd apps/backend && php artisan reverb:start",
+    "backend:queue": "cd apps/backend && php artisan queue:work --tries=3"
+  }
+}

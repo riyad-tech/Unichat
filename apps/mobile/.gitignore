@@ -1,0 +1,13 @@
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+android/local.properties
+android/key.properties
+android/app/google-services.json
+android/**/*.jks
+android/**/*.keystore
+ios/Pods/
+ios/Runner/GoogleService-Info.plist
+ios/Flutter/Generated.xcconfig

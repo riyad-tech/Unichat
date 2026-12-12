@@ -1,0 +1,26 @@
+# Staging override — run with:
+# docker compose -f docker-compose.prod.yml -f docker-compose.staging.yml --env-file ./infra/env/.env.staging up -d
+name: unichat-staging
+
+services:
+  backend:
+    env_file:
+      - ./infra/env/.env.staging
+  reverb:
+    env_file:
+      - ./infra/env/.env.staging
+  queue-high:
+    env_file:
+      - ./infra/env/.env.staging
+  queue-low:
+    env_file:
+      - ./infra/env/.env.staging
+  scheduler:
+    env_file:
+      - ./infra/env/.env.staging
+  mysql:
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+00:00
+      - --innodb-buffer-pool-size=256M

@@ -1,0 +1,53 @@
+# syntax=docker/dockerfile:1.7
+
+FROM node:24-alpine AS builder
+WORKDIR /workspace
+
+ARG APP_WORKSPACE=@unichat/web
+ARG NEXT_PUBLIC_API_BASE_URL
+ARG NEXT_PUBLIC_REVERB_APP_KEY
+ARG NEXT_PUBLIC_REVERB_HOST
+ARG NEXT_PUBLIC_REVERB_PORT=443
+ARG NEXT_PUBLIC_REVERB_SCHEME=https
+
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL \
+    NEXT_PUBLIC_REVERB_APP_KEY=$NEXT_PUBLIC_REVERB_APP_KEY \
+    NEXT_PUBLIC_REVERB_HOST=$NEXT_PUBLIC_REVERB_HOST \
+    NEXT_PUBLIC_REVERB_PORT=$NEXT_PUBLIC_REVERB_PORT \
+    NEXT_PUBLIC_REVERB_SCHEME=$NEXT_PUBLIC_REVERB_SCHEME
+
+COPY package.json package-lock.json ./
+COPY packages ./packages
+COPY apps/web/package.json ./apps/web/package.json
+COPY apps/admin/package.json ./apps/admin/package.json
+
+RUN npm ci
+
+COPY apps/web ./apps/web
+COPY apps/admin ./apps/admin
+
+RUN npm run build --workspace=$APP_WORKSPACE
+
+FROM node:24-alpine AS runtime
+WORKDIR /workspace
+
+ARG APP_WORKSPACE=@unichat/web
+ARG APP_PORT=3000
+
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=$APP_PORT \
+    APP_WORKSPACE=$APP_WORKSPACE
+
+COPY --from=builder --chown=node:node /workspace/package.json ./package.json
+COPY --from=builder --chown=node:node /workspace/node_modules ./node_modules
+COPY --from=builder --chown=node:node /workspace/packages ./packages
+COPY --from=builder --chown=node:node /workspace/apps/web ./apps/web
+COPY --from=builder --chown=node:node /workspace/apps/admin ./apps/admin
+
+USER node
+
+EXPOSE 3000 3001
+
+CMD ["sh", "-c", "npm run start --workspace=${APP_WORKSPACE}"]

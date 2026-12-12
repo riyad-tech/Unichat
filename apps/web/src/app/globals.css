@@ -1,0 +1,47 @@
+@import "tailwindcss";
+@import "@unichat/design-tokens/theme.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --uc-bg: #f6f8fb;
+  --uc-surface: #ffffff;
+  --uc-surface-subtle: #f1f5f9;
+  --uc-border: #e2e8f0;
+  --uc-text: #0f172a;
+  --uc-text-secondary: #475569;
+  --uc-text-muted: #64748b;
+  --uc-brand: #1d4ed8;
+  --uc-brand-hover: #1e40af;
+  --uc-brand-soft: #eff6ff;
+  --uc-chat-in: #ffffff;
+  --uc-chat-out: #dbeafe;
+}
+
+.dark {
+  color-scheme: dark;
+  --uc-bg: #0b1120;
+  --uc-surface: #111827;
+  --uc-surface-subtle: #1e293b;
+  --uc-border: #263348;
+  --uc-text: #f8fafc;
+  --uc-text-secondary: #cbd5e1;
+  --uc-text-muted: #94a3b8;
+  --uc-brand: #3b82f6;
+  --uc-brand-hover: #2563eb;
+  --uc-brand-soft: #172554;
+  --uc-chat-in: #1e293b;
+  --uc-chat-out: #1e3a8a;
+}
+
+html,
+body {
+  background-color: var(--uc-bg);
+  color: var(--uc-text);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
