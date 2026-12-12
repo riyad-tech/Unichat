@@ -3,7 +3,7 @@
   <h1>UniChat</h1>
   <p><strong>Multi-University Real-Time Communication &amp; Academic Management Platform</strong></p>
   <p>
-    Telegram-inspired messaging meets a Smart Academic Notice Center, Academic Planner, and Multi-Tenant University Governance across Web, Android, and iOS.
+    A modern, multi-tenant university workspace uniting real-time messaging, multi-device presence, a Smart Academic Notice Center, class routines, assignments &amp; grading, and role-isolated university governance across Web, Android, and iOS.
   </p>
 
   <p>
@@ -14,11 +14,12 @@
     <img src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS v4" />
     <img src="https://img.shields.io/badge/Flutter-Android_%26_iOS-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter" />
     <img src="https://img.shields.io/badge/MySQL-8.4-4479A1?style=flat-square&logo=mysql&logoColor=white" alt="MySQL 8.4" />
-    <img src="https://img.shields.io/badge/Redis-Queues_%26_Cache-DC382D?style=flat-square&logo=redis&logoColor=white" alt="Redis" />
-    <img src="https://img.shields.io/badge/License-MIT-2563EB?style=flat-square" alt="MIT License" />
+    <img src="https://img.shields.io/badge/Tests-66_Passed_(769_Assertions)-22C55E?style=flat-square" alt="PHPUnit 66 Passed" />
+    <img src="https://img.shields.io/badge/License-MIT-20242A?style=flat-square" alt="MIT License" />
   </p>
 
   <p>
+    <a href="#ui-previews">Previews</a> •
     <a href="#key-features">Features</a> •
     <a href="#system-architecture">Architecture</a> •
     <a href="#quick-start">Quick Start</a> •
@@ -27,6 +28,33 @@
     <a href="#testing--verification">Testing</a>
   </p>
 </div>
+
+---
+
+## UI Previews
+
+UniChat uses a unified airy floating-card design system (`#EEF2F6` cool-mist canvas, `#FFFFFF` pure-white rounded cards, `#20242A` charcoal controls, `#EF7E5A` coral conversation highlights, English & Bangla typography, and full Dark Mode) shared consistently across **Student Web**, **Teacher Portal**, **University Admin**, and **Super Admin**.
+
+### 1. 4-Column Real-Time Messaging & Shared Media Workspace
+> Slim floating icon rail · Categorized chats with coral active pill · Editorial thread with sky-blue indented replies, optimistic grouped reactions & capsule composer · Shared Videos, Images, Files & Academic Profile.
+
+<p align="center">
+  <img src="docs/assets/preview-chat-workspace.svg" alt="UniChat 4-Column Messaging Workspace Preview" width="100%" />
+</p>
+
+### 2. Student Dashboard, Live Class Routine, Smart Notice Center & Submissions
+> Today's live class tracker, auto-aggregated academic notices with countdowns, student assignment/quiz submissions with PDF uploads, and teacher score & feedback cards.
+
+<p align="center">
+  <img src="docs/assets/preview-academic-workspace.svg" alt="UniChat Student Academic Workspace Preview" width="100%" />
+</p>
+
+### 3. Unified Multi-Role Administration & Faculty Consoles
+> Dedicated role-gated workspaces for Teachers, University Administrators, and Platform Super Admins — all sharing the same slim icon rail, hairline KPI rails, `⌘K` Command Palette, and strict tenant isolation.
+
+<p align="center">
+  <img src="docs/assets/preview-portals-overview.svg" alt="UniChat Multi-Role Portals Overview Preview" width="100%" />
+</p>
 
 ---
 
@@ -44,12 +72,13 @@
 
 | Module | Capabilities |
 | :--- | :--- |
-| **Real-Time Messaging** | Direct chats & academic groups (Course, Section, Department, Announcement, Study, Community), replies, edits, soft delete, reactions, pinned messages, protected file attachments, read receipts, typing indicators, online presence, cursor pagination, and Laravel Reverb private channels. |
-| **Smart Academic Notice Center** | Teachers publish one canonical notice to one or multiple target groups (Quiz, Assignment, Presentation, Class Test, Lab Task, Midterm, Final Exam, General). Notices auto-aggregate per student without duplicating content, with live client-side countdowns (`Upcoming`, `Due Soon`, `Urgent`, `Overdue`, `Completed`, `Cancelled`), per-user read/saved/acknowledged state, and queued reminders (`24h`, `3h`, `30m`, `at deadline`). |
-| **Academic Planner & Calendar** | Monthly, Weekly, Daily, and Agenda views; automatic deadline sync from academic notices without duplicates; personal reminders, task completion tracking, overdue highlighting, and schedule conflict detection. |
+| **Real-Time Messaging & Presence** | 4-column floating-card chat UI for both Students and Teachers; direct student-to-teacher chats (course-authorized) & academic groups; threaded replies, edits, soft delete, optimistic grouped emoji reactions, forwarding, pinning, protected file attachments, read receipts, typing indicators, multi-device heartbeat/disconnect presence (`Active now`, `Active 2m ago`, privacy controls), and Laravel Reverb private channels. |
+| **Smart Academic Notice Center** | Teachers publish one canonical notice (with optional up to 5 file attachments, schedule, pin, and deadline) to one or multiple target groups. Notices auto-aggregate per student without duplicating content, with live client-side countdowns (`Upcoming`, `Due Soon`, `Urgent`, `Overdue`, `Completed`, `Cancelled`), read/saved/acknowledged state, edit/cancel with custom reasons, and accurate student-only read statistics. |
+| **Assignments, Quizzes & Grading** | Full end-to-end academic task lifecycle: Teachers create/edit/close assignments, quizzes, presentations, lab reports, and projects with weights & late cutoff rules; Students view enrolled tasks on `/tasks`, submit answers + private file uploads (`PDF/DOCX/PPTX/ZIP/Images`), track attempt history, and see grades & teacher feedback immediately after grading. |
+| **Academic Routine & Timetable** | Student weekly/daily/list timetables with live Current Class & Next Class countdowns, breaks, Print/PDF, and PNG export; Teacher teaching schedules; University Admin routine builder with teacher/room/section conflict detection, audited overrides, and automatic student/teacher notifications. |
+| **Academic Planner & Calendar** | Monthly, Weekly, Daily, and Agenda views; automatic deadline sync from notices & tasks without duplicates; personal reminders, task completion tracking, overdue highlighting, and schedule conflict detection. |
 | **Multi-Channel Notifications** | In-app notification center, Firebase Cloud Messaging (Android, iOS, Web Push), and Email delivery via Laravel Queues with idempotency protection, per-category preferences, device token registry, and privacy-safe push payloads. |
-| **Authentication & Verification** | Laravel Sanctum token & SPA auth, hashed expiring Email OTP with resend cooldown & rate limiting, student ID card verification workflow, RBAC (`student`, `cr_moderator`, `teacher`, `department_admin`, `university_admin`, `super_admin`), device/session management, and security audit trails. |
-| **Multi-Role Portals** | **Student Web App** (`apps/web`, Light/Dark mode, English & Bangla i18n), **Admin & Teacher Console** (`apps/admin` — Super Admin, University Admin, and Teacher dashboards + live Teacher Messages), and **Flutter Mobile App** (`apps/mobile` — Android & iOS). |
+| **Authentication, RBAC & Isolation** | Laravel Sanctum auth, hashed expiring Email OTP with cooldown & rate limiting, student ID card verification workflow, RBAC (`student`, `cr_moderator`, `teacher`, `department_admin`, `university_admin`, `super_admin`), self-service account deletion, session/device revocation, and immutable security/audit logs. |
 
 ---
 
@@ -77,7 +106,7 @@ flowchart LR
     end
 
     subgraph Data["Data &amp; External Services"]
-        MySQL[("MySQL 8.4<br/>42+ ULID Tables")]
+        MySQL[("MySQL 8.4<br/>47 ULID Tables")]
         Redis[("Redis<br/>Cache / Queues / Presence")]
         S3[("Private S3 Storage<br/>Signed Access")]
         FCM["Firebase Cloud Messaging"]
@@ -95,23 +124,16 @@ flowchart LR
 ```text
 Unichat/
 ├── apps/
-│   ├── backend/          # Laravel 13 modular monolith (14 domain modules, 42+ ULID tables)
-│   ├── web/              # Next.js 15 Student Web App (EN/BN i18n, Light/Dark, Reverb/polling chat)
-│   ├── admin/            # Next.js 15 Super Admin, University Admin & Teacher Console
+│   ├── backend/          # Laravel 13 modular monolith (14 domain modules, 47 ULID tables, 200+ /api/v1 routes)
+│   ├── web/              # Next.js 15 Student Web App (EN/BN i18n, Light/Dark, 4-col Chat, Routine, Tasks, Planner)
+│   ├── admin/            # Next.js 15 Super Admin, University Admin & Teacher Console (unified floating-card UI)
 │   └── mobile/           # Flutter (Dart) shared Android & iOS codebase (11 feature modules)
 ├── packages/
 │   ├── api-types/        # Shared TypeScript API envelope, enums, and DTO contracts
-│   ├── design-tokens/    # Design tokens and Tailwind CSS v4 theme variables
+│   ├── design-tokens/    # Centralized light/dark CSS tokens (cool-mist, charcoal, coral)
 │   └── shared-config/    # Shared TSConfig presets and platform constants
-├── infra/
-│   ├── docker/           # Dev & production Dockerfiles (PHP 8.4-FPM, Next.js, Nginx)
-│   ├── env/              # Staging & production environment templates
-│   ├── nginx/            # Hardened production Nginx virtual hosts
-│   ├── php/              # Production OPcache tuning
-│   ├── redis/            # Production Redis config
-│   ├── logrotate/        # Automated log rotation
-│   └── scripts/          # deploy.sh, rollback.sh, backup-mysql.sh, healthcheck.sh
-├── docs/                 # Complete architecture, ERD, API, security audit & deployment docs
+├── infra/                # Dockerfiles, Nginx, PHP OPcache, Redis, logrotate, deploy/rollback/backup scripts
+├── docs/                 # Architecture, ERD, API specs, Design System, QA reports, Security & Production guides
 ├── .github/              # CI/CD workflow, PR & Issue templates
 └── docker-compose*.yml   # Local, staging, and production Compose stacks
 ```
@@ -124,7 +146,7 @@ Unichat/
 | :--- | :--- |
 | **Backend API** | Laravel 13, PHP 8.4+, Laravel Sanctum, Laravel Reverb, Laravel Queues |
 | **Database & Cache** | MySQL 8.4 (ULID primary keys, strict foreign keys & tenant indexes), Redis |
-| **Student Web & Admin** | Next.js 15 (App Router), React 19, TypeScript 5, Tailwind CSS v4, Lucide Icons |
+| **Student Web & Admin** | Next.js 15 (App Router), React 19, TypeScript 5, Tailwind CSS v4, Lucide Icons, Inter + Noto Sans Bengali |
 | **Mobile Apps** | Flutter, Dart, Riverpod, GoRouter, Dio, Flutter Secure Storage, Firebase Messaging |
 | **Infrastructure** | Docker, Nginx, Cloudflare, S3-Compatible Private Storage, GitHub Actions CI/CD |
 
@@ -205,13 +227,13 @@ When seeded with `DiuDemoSeeder` (for local development only — **never deploy 
 ## Testing & Verification
 
 ```bash
-# Backend PHPUnit test suite (58 tests / 602 assertions)
+# Backend PHPUnit test suite (66 tests / 769 assertions)
 cd apps/backend && php artisan test
 
 # Frontend & shared packages TypeScript typecheck
 npm run typecheck
 
-# Production Next.js builds
+# Production Next.js builds (14 web routes + 25 admin routes)
 npm run build --workspace=@unichat/web
 npm run build --workspace=@unichat/admin
 
@@ -222,6 +244,17 @@ cd apps/mobile && flutter test
 ---
 
 ## Documentation
+
+<details open>
+<summary><strong>Design System &amp; QA Reports</strong></summary>
+
+- [UniChat Design System Specification](docs/design/UNICHAT_DESIGN_SYSTEM.md)
+- [UI/UX Redesign Report](docs/design/UI_REDESIGN_REPORT.md)
+- [Chat Upgrade QA Report](docs/qa/CHAT_UPGRADE_REPORT.md)
+- [Multi-Device Presence Test Report](docs/qa/PRESENCE_TEST_REPORT.md)
+- [Academic Routine Test Report](docs/qa/ROUTINE_TEST_REPORT.md)
+
+</details>
 
 <details open>
 <summary><strong>Architecture &amp; Database</strong></summary>
@@ -235,7 +268,7 @@ cd apps/mobile && flutter test
 
 </details>
 
-<details open>
+<details>
 <summary><strong>API Reference (<code>/api/v1/</code>)</strong></summary>
 
 - [API Standards, Envelopes &amp; Pagination](docs/api/api-standards.md)
@@ -248,13 +281,15 @@ cd apps/mobile && flutter test
 
 </details>
 
-<details open>
-<summary><strong>Security &amp; Production Deployment</strong></summary>
+<details>
+<summary><strong>Security, Legal &amp; Production Release</strong></summary>
 
-- [Security Standards](docs/security/security-standards.md)
-- [Production Security &amp; Performance Audit Report](docs/security/production-audit-report.md)
-- [Infrastructure Guide](docs/deployment/infrastructure-guide.md)
-- [Production Deployment Guide](docs/deployment/production-deployment-guide.md)
+- [Final Production Audit](docs/production/FINAL_AUDIT.md)
+- [Release Checklist](docs/production/RELEASE_CHECKLIST.md)
+- [Known Issues](docs/production/KNOWN_ISSUES.md)
+- [Production Deployment Guide](docs/production/DEPLOYMENT_GUIDE.md)
+- [Security Standards](docs/security/security-standards.md) &amp; [Incident Response Procedure](docs/security/INCIDENT_RESPONSE_PROCEDURE.md)
+- [Privacy Policy](docs/legal/PRIVACY_POLICY.md) · [Terms of Service](docs/legal/TERMS_OF_SERVICE.md) · [Data Retention Policy](docs/legal/DATA_RETENTION_POLICY.md)
 
 </details>
 

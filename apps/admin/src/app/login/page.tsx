@@ -45,20 +45,30 @@ export default function AdminLoginPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--uc-bg)]">
-      <header className="flex items-center justify-between px-6 py-4">
-        <div className="flex items-center gap-2.5">
-          <UniChatLogo size={38} className="shrink-0 drop-shadow-2xs" />
-          <span className="text-base font-bold tracking-tight">UniChat Admin & Faculty</span>
+      <header className="flex h-16 items-center justify-between px-6">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--uc-ink-solid)] text-[var(--uc-ink-solid-text)] shadow-xs">
+            <UniChatLogo size={24} />
+          </span>
+          <div className="leading-tight">
+            <span className="block text-[15px] font-semibold tracking-tight">UniChat</span>
+            <span className="block text-[11px] text-[var(--uc-text-muted)]">Admin &amp; Faculty Console</span>
+          </div>
         </div>
-        <Button variant="secondary" size="sm" onClick={toggleTheme} aria-label="Toggle theme">
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label="Toggle theme"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--uc-surface)] text-[var(--uc-text-secondary)] shadow-[var(--uc-shadow-xs)] border border-[var(--uc-border)]/70 hover:text-[var(--uc-text)] cursor-pointer"
+        >
           {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-        </Button>
+        </button>
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-4">
-        <Card className="w-full max-w-md p-6 sm:p-8">
-          <h1 className="text-xl font-bold tracking-tight">Administration Sign In</h1>
-          <p className="mt-1 text-xs text-[var(--uc-text-secondary)]">
+      <main className="flex flex-1 items-center justify-center px-4 py-10">
+        <Card className="w-full max-w-[420px] rounded-[24px] p-7 sm:p-8">
+          <h1 className="text-[20px] font-semibold tracking-tight">Administration Sign In</h1>
+          <p className="mt-1 text-[13px] text-[var(--uc-text-secondary)]">
             Sign in with your Super Admin, University Admin, Department Admin, or Teacher account.
           </p>
 

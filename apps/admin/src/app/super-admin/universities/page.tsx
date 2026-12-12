@@ -12,6 +12,7 @@ import {
   Input,
   LoadingRows,
   Modal,
+  PageHeader,
   SuccessBanner,
 } from '@/components/ui/Primitives';
 import { apiPaginatedRequest, apiRequest, ApiClientError } from '@/lib/api/client';
@@ -166,19 +167,16 @@ export default function SuperAdminUniversitiesPage() {
   return (
     <PortalShell portal="super_admin">
       <div className="space-y-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">University Management & Approval</h1>
-            <p className="mt-0.5 text-xs text-[var(--uc-text-secondary)]">
-              Onboard universities, update institutional metadata, and approve or suspend tenant
-              access.
-            </p>
-          </div>
-          <Button onClick={openCreate}>
-            <Plus className="h-4 w-4" />
-            Add University
-          </Button>
-        </div>
+        <PageHeader
+          title="University Management & Approval"
+          subtitle="Onboard universities, update institutional metadata, and approve or suspend tenant access."
+          actions={
+            <Button size="sm" onClick={openCreate}>
+              <Plus className="h-3.5 w-3.5" />
+              Add University
+            </Button>
+          }
+        />
 
         <div className="relative max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--uc-text-muted)]" />

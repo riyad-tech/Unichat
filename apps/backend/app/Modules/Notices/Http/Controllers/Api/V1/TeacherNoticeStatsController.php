@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Groups\Models\GroupMembership;
 use App\Modules\Membership\Models\UniversityMembership;
 use App\Modules\Notices\Models\AcademicNotice;
+use App\Modules\Notices\Models\NoticeAttachment;
 use App\Modules\Notices\Models\NoticeUserState;
 use App\Shared\Context\UniversityContext;
 use App\Shared\Http\Responses\ApiResponse;
@@ -29,9 +30,15 @@ final class TeacherNoticeStatsController extends Controller
         $universityId = $context->requireUniversityId();
         $isAdmin = (bool) $request->user()?->is_super_admin || $context->hasPermission('memberships.manage');
 
+        $with = ['course:id,code,title', 'groups:id,name,type'];
+        if ($isAdmin) {
+            $with[] = 'author.user:id,name';
+        }
+
         $query = AcademicNotice::query()
-            ->with(['course:id,code,title', 'groups:id,name,type', 'author.user:id,name'])
+            ->with($with)
             ->where('university_id', $universityId)
+            ->orderByDesc('is_pinned')
             ->latest('published_at')
             ->latest('created_at');
 
@@ -78,11 +85,42 @@ final class TeacherNoticeStatsController extends Controller
             }
         }
 
-        $items = $notices->map(static function (AcademicNotice $notice) use ($stateAggregates, $membersByGroup): array {
+        // Batch #3: load attachments + file metadata in 1 joined SQL query
+        $attachmentsByNotice = [];
+        $attachmentRows = NoticeAttachment::query()
+            ->join('file_objects', 'file_objects.id', '=', 'notice_attachments.file_object_id')
+            ->where('notice_attachments.university_id', $universityId)
+            ->whereIn('notice_attachments.notice_id', $noticeIds)
+            ->orderBy('notice_attachments.sort_order')
+            ->get([
+                'notice_attachments.id',
+                'notice_attachments.notice_id',
+                'notice_attachments.file_object_id',
+                'file_objects.original_name',
+                'file_objects.mime_type',
+                'file_objects.size_bytes',
+            ]);
+
+        foreach ($attachmentRows as $row) {
+            $attachmentsByNotice[$row->notice_id][] = [
+                'id' => $row->id,
+                'file_object_id' => $row->file_object_id,
+                'original_name' => $row->original_name,
+                'mime_type' => $row->mime_type,
+                'size_bytes' => $row->size_bytes !== null ? (int) $row->size_bytes : null,
+            ];
+        }
+
+        $fallbackAuthorName = $request->user()?->name;
+
+        $items = $notices->map(static function (AcademicNotice $notice) use ($stateAggregates, $membersByGroup, $attachmentsByNotice, $isAdmin, $fallbackAuthorName): array {
             $uniqueEligible = [];
             foreach ($notice->groups as $group) {
                 if (isset($membersByGroup[$group->id])) {
                     foreach ($membersByGroup[$group->id] as $memberId => $flag) {
+                        if ($memberId === $notice->author_membership_id) {
+                            continue;
+                        }
                         $uniqueEligible[$memberId] = $flag;
                     }
                 }
@@ -97,9 +135,14 @@ final class TeacherNoticeStatsController extends Controller
                 'notice_type' => $notice->notice_type,
                 'priority' => $notice->priority,
                 'status' => $notice->status,
+                'is_pinned' => (bool) $notice->is_pinned,
+                'requires_acknowledgement' => (bool) $notice->requires_acknowledgement,
+                'cancellation_reason' => $notice->cancellation_reason,
+                'cancelled_at' => $notice->cancelled_at?->utc()->toIso8601ZuluString(),
                 'course' => $notice->course?->only(['id', 'code', 'title']),
-                'author' => $notice->author?->user?->name,
+                'author' => $isAdmin ? $notice->author?->user?->name : $fallbackAuthorName,
                 'target_groups' => $notice->groups->map(static fn ($g): array => $g->only(['id', 'name', 'type']))->values()->all(),
+                'attachments' => $attachmentsByNotice[$notice->id] ?? [],
                 'published_at' => $notice->published_at?->utc()->toIso8601ZuluString(),
                 'deadline_at' => $notice->deadline_at?->utc()->toIso8601ZuluString(),
                 'stats' => [
@@ -145,6 +188,7 @@ final class TeacherNoticeStatsController extends Controller
                 ->where('university_id', $universityId)
                 ->whereIn('group_id', $groupIds)
                 ->where('status', 'active')
+                ->where('membership_id', '!=', $notice->author_membership_id)
                 ->pluck('membership_id')
                 ->unique()
                 ->values()

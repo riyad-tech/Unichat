@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Academic\Http\Controllers\Api\V1\AcademicTermController;
 use App\Modules\Academic\Http\Controllers\Api\V1\CourseController;
 use App\Modules\Academic\Http\Controllers\Api\V1\CourseOfferingController;
+use App\Modules\Academic\Http\Controllers\Api\V1\RoutineController;
 use App\Modules\Academic\Http\Controllers\Api\V1\SectionController;
 use Illuminate\Support\Facades\Route;
 
@@ -53,5 +54,23 @@ Route::middleware(['auth:sanctum', 'not_suspended', 'university.context'])->grou
         Route::get('/{offeringId}/enrollments', [CourseOfferingController::class, 'indexEnrollments'])->name('enrollments.index');
         Route::post('/{offeringId}/enrollments', [CourseOfferingController::class, 'enroll'])->name('enrollments.store');
         Route::delete('/{offeringId}/enrollments/{enrollmentId}', [CourseOfferingController::class, 'dropEnrollment'])->name('enrollments.destroy');
+    });
+
+    // Academic Routines & Timetables
+    Route::prefix('routines')->name('routines.')->group(static function (): void {
+        Route::get('/student', [RoutineController::class, 'studentRoutine'])->name('student');
+        Route::get('/teacher', [RoutineController::class, 'teacherRoutine'])->name('teacher');
+
+        Route::get('/', [RoutineController::class, 'index'])->name('index');
+        Route::post('/', [RoutineController::class, 'store'])->name('store');
+        Route::get('/{routineId}', [RoutineController::class, 'show'])->name('show');
+        Route::patch('/{routineId}', [RoutineController::class, 'update'])->name('update');
+        Route::delete('/{routineId}', [RoutineController::class, 'destroy'])->name('destroy');
+        Route::post('/{routineId}/publish', [RoutineController::class, 'publish'])->name('publish');
+        Route::get('/{routineId}/conflicts', [RoutineController::class, 'conflicts'])->name('conflicts');
+
+        Route::post('/{routineId}/entries', [RoutineController::class, 'storeEntry'])->name('entries.store');
+        Route::patch('/{routineId}/entries/{entryId}', [RoutineController::class, 'updateEntry'])->name('entries.update');
+        Route::delete('/{routineId}/entries/{entryId}', [RoutineController::class, 'destroyEntry'])->name('entries.destroy');
     });
 });

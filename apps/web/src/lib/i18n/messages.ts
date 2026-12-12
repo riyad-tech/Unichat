@@ -8,6 +8,8 @@ export interface TranslationDictionary {
     chats: string;
     groups: string;
     notices: string;
+    tasks: string;
+    routine: string;
     planner: string;
     profile: string;
   };
@@ -176,6 +178,8 @@ export const MESSAGES: Record<Locale, TranslationDictionary> = {
       chats: 'Chats',
       groups: 'Groups',
       notices: 'Academic Notices',
+      tasks: 'Assignments & Quizzes',
+      routine: 'Routine',
       planner: 'Planner',
       profile: 'Profile',
     },
@@ -342,6 +346,8 @@ export const MESSAGES: Record<Locale, TranslationDictionary> = {
       chats: 'চ্যাট',
       groups: 'গ্রুপ',
       notices: 'একাডেমিক নোটিশ',
+      tasks: 'অ্যাসাইনমেন্ট ও কুইজ',
+      routine: 'রুটিন',
       planner: 'প্ল্যানার',
       profile: 'প্রোফাইল',
     },

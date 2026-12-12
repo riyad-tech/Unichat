@@ -19,5 +19,9 @@ Route::middleware(['auth:sanctum', 'not_suspended', 'university.context'])->grou
         Route::patch('/submissions/{submissionId}/grade', [TeacherAcademicController::class, 'gradeSubmission'])->name('submissions.grade');
     });
 
+    // Student academic tasks, submissions (text + private files), and authorized file downloads
+    Route::get('/tasks', [TeacherAcademicController::class, 'studentTasks'])->name('tasks.student.index');
     Route::post('/tasks/{taskId}/submit', [TeacherAcademicController::class, 'submitTask'])->name('tasks.submit');
+    Route::get('/submissions/{submissionId}/files/{fileObjectId}', [TeacherAcademicController::class, 'downloadSubmissionFile'])
+        ->name('submissions.files.download');
 });

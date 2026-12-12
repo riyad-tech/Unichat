@@ -11,6 +11,7 @@ import {
   ErrorBanner,
   Input,
   LoadingRows,
+  PageHeader,
   Select,
   SuccessBanner,
 } from '@/components/ui/Primitives';
@@ -108,13 +109,10 @@ export default function SuperAdminUsersPage() {
   return (
     <PortalShell portal="super_admin">
       <div className="space-y-5">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight">Global User Management</h1>
-          <p className="mt-0.5 text-xs text-[var(--uc-text-secondary)]">
-            Search users across all universities, inspect memberships, and enforce platform-wide
-            account suspensions.
-          </p>
-        </div>
+        <PageHeader
+          title="Global User Management"
+          subtitle="Search users across all universities, inspect memberships, and enforce platform-wide account suspensions."
+        />
 
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1 max-w-md">

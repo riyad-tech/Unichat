@@ -87,10 +87,15 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--uc-bg)]">
-      <header className="flex items-center justify-between px-6 py-4">
-        <div className="flex items-center gap-2.5">
-          <UniChatLogo size={38} className="shrink-0 drop-shadow-2xs" />
-          <span className="text-lg font-bold tracking-tight">{t.appName}</span>
+      <header className="flex h-16 items-center justify-between px-6">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--uc-ink-solid)] text-[var(--uc-ink-solid-text)] shadow-xs">
+            <UniChatLogo size={24} />
+          </span>
+          <div className="leading-tight">
+            <span className="block text-[15px] font-semibold tracking-tight">{t.appName}</span>
+            <span className="block text-[11px] text-[var(--uc-text-muted)]">Student Workspace</span>
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <Button
@@ -101,19 +106,24 @@ export default function LoginPage() {
             <Languages className="h-3.5 w-3.5" />
             {locale === 'en' ? 'বাংলা' : 'English'}
           </Button>
-          <Button variant="secondary" size="sm" onClick={toggleTheme} aria-label="Toggle theme">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Toggle theme"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--uc-surface)] text-[var(--uc-text-secondary)] shadow-[var(--uc-shadow-xs)] border border-[var(--uc-border)]/70 hover:text-[var(--uc-text)] cursor-pointer"
+          >
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </Button>
+          </button>
         </div>
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-4 py-8">
-        <Card className="w-full max-w-md p-6 sm:p-8">
+      <main className="flex flex-1 items-center justify-center px-4 py-10">
+        <Card className="w-full max-w-[420px] rounded-[24px] p-7 sm:p-8">
           <div className="mb-6">
-            <h1 className="text-xl font-bold tracking-tight text-[var(--uc-text)]">
+            <h1 className="text-[20px] font-semibold tracking-tight text-[var(--uc-text)]">
               {needsOtp ? t.auth.verifyEmailTitle : t.auth.welcomeBack}
             </h1>
-            <p className="mt-1.5 text-sm text-[var(--uc-text-secondary)]">
+            <p className="mt-1 text-[13px] text-[var(--uc-text-secondary)]">
               {needsOtp ? t.auth.verifyEmailHint : t.auth.signInSubtitle}
             </p>
           </div>

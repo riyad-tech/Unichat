@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { apiRequest, ApiClientError } from '@/lib/api/client';
 import { MESSAGES, type Locale, type TranslationDictionary } from '@/lib/i18n/messages';
+import { sendPresenceDisconnectBeacon, sendPresenceHeartbeat } from '@/lib/realtime/presence';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -91,7 +92,12 @@ const LOCALE_STORAGE_KEY = 'unichat_locale';
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProviders({ children }: { children: ReactNode }) {
+  const [mounted, setMounted] = useState(false);
   const [theme, setThemeState] = useState<ThemeMode>('light');
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
   const [locale, setLocaleState] = useState<Locale>('en');
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -207,6 +213,46 @@ export function AppProviders({ children }: { children: ReactNode }) {
     }
   }, [token, user, activeUniversityId, refreshUnreadNotifications]);
 
+  // Global multi-device connection-backed presence heartbeat (foreground/background/network/unload)
+  useEffect(() => {
+    if (!token || !activeUniversityId || !user) return;
+    let active = true;
+
+    const ping = (status: 'online' | 'away') => {
+      if (!active) return;
+      void sendPresenceHeartbeat(token, activeUniversityId, status).catch(() => {});
+    };
+
+    ping(document.hidden ? 'away' : 'online');
+    const intervalId = window.setInterval(() => {
+      if (navigator.onLine) {
+        ping(document.hidden ? 'away' : 'online');
+      }
+    }, 25_000);
+
+    const handleVisibility = () => {
+      if (navigator.onLine) {
+        ping(document.hidden ? 'away' : 'online');
+      }
+    };
+    const handleOnline = () => ping(document.hidden ? 'away' : 'online');
+    const handleUnload = () => sendPresenceDisconnectBeacon(token, activeUniversityId);
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('pagehide', handleUnload);
+    window.addEventListener('beforeunload', handleUnload);
+
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('pagehide', handleUnload);
+      window.removeEventListener('beforeunload', handleUnload);
+    };
+  }, [token, activeUniversityId, user]);
+
   const loginWithToken = useCallback(
     async (newToken: string) => {
       if (typeof window !== 'undefined') {
@@ -226,6 +272,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
   }, [token, fetchProfile]);
 
   const signOut = useCallback(async () => {
+    if (token && activeUniversityId) {
+      sendPresenceDisconnectBeacon(token, activeUniversityId);
+    }
     if (token) {
       try {
         await apiRequest('/auth/logout', { method: 'POST', token });
@@ -242,7 +291,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     setMemberships([]);
     setActiveUniversityIdState(null);
     setUnreadNotifications(0);
-  }, [token]);
+  }, [token, activeUniversityId]);
 
   const activeMembership = useMemo(
     () => memberships.find((m) => m.university_id === activeUniversityId) ?? null,
@@ -290,7 +339,11 @@ export function AppProviders({ children }: { children: ReactNode }) {
     ],
   );
 
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+  return (
+    <AppContext.Provider value={value}>
+      {mounted ? children : null}
+    </AppContext.Provider>
+  );
 }
 
 export function useApp(): AppContextValue {

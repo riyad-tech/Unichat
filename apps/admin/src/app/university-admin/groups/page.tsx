@@ -12,6 +12,7 @@ import {
   Input,
   LoadingRows,
   Modal,
+  PageHeader,
   Select,
   SuccessBanner,
   Textarea,
@@ -125,18 +126,16 @@ export default function UniversityAdminGroupsPage() {
   return (
     <PortalShell portal="university_admin">
       <div className="space-y-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">Official Academic Groups</h1>
-            <p className="mt-0.5 text-xs text-[var(--uc-text-secondary)]">
-              Create and govern course, section, department, and announcement groups.
-            </p>
-          </div>
-          <Button onClick={() => setCreateOpen(true)}>
-            <Plus className="h-4 w-4" />
-            Create Academic Group
-          </Button>
-        </div>
+        <PageHeader
+          title="Official Academic Groups"
+          subtitle="Create and govern course, section, department, and announcement groups."
+          actions={
+            <Button size="sm" onClick={() => setCreateOpen(true)}>
+              <Plus className="h-3.5 w-3.5" />
+              Create Academic Group
+            </Button>
+          }
+        />
 
         {error ? <ErrorBanner message={error} onRetry={() => void load()} /> : null}
         {success ? <SuccessBanner message={success} /> : null}

@@ -12,6 +12,7 @@ import {
   Input,
   LoadingRows,
   Modal,
+  PageHeader,
   Select,
   SuccessBanner,
   cn,
@@ -204,18 +205,16 @@ export default function UniversityAdminAcademicsPage() {
   return (
     <PortalShell portal="university_admin">
       <div className="space-y-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">Academic Structure Management</h1>
-            <p className="mt-0.5 text-xs text-[var(--uc-text-secondary)]">
-              Configure departments, programs, semesters, and courses inside your university.
-            </p>
-          </div>
-          <Button onClick={() => setCreateOpen(true)}>
-            <Plus className="h-4 w-4" />
-            Add {tab === 'semesters' ? 'Semester' : tab.slice(0, -1)}
-          </Button>
-        </div>
+        <PageHeader
+          title="Academic Structure Management"
+          subtitle="Configure departments, programs, semesters, and courses inside your university."
+          actions={
+            <Button size="sm" onClick={() => setCreateOpen(true)}>
+              <Plus className="h-3.5 w-3.5" />
+              Add {tab === 'semesters' ? 'Semester' : tab.slice(0, -1)}
+            </Button>
+          }
+        />
 
         <div className="flex flex-wrap gap-1.5">
           {(['departments', 'programs', 'semesters', 'courses'] as const).map((key) => (

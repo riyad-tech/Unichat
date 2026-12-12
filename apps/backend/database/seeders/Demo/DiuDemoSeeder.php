@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Database\Seeders\Demo;
 
 use App\Models\User;
+use App\Modules\Academic\Models\AcademicRoutine;
 use App\Modules\Academic\Models\AcademicSection;
 use App\Modules\Academic\Models\AcademicYear;
 use App\Modules\Academic\Models\Course;
 use App\Modules\Academic\Models\CourseEnrollment;
 use App\Modules\Academic\Models\CourseOffering;
+use App\Modules\Academic\Models\RoutineEntry;
 use App\Modules\Academic\Models\Semester;
 use App\Modules\Administration\Models\AuditLog;
 use App\Modules\Assignments\Models\AcademicTask;
@@ -288,6 +290,51 @@ final class DiuDemoSeeder extends Seeder
                 ['university_id' => $diu->id, 'course_offering_id' => $offeringSecB->id, 'membership_id' => $studentBMember->id],
                 ['enrollment_role' => 'student', 'status' => 'enrolled', 'enrolled_at' => now()->utc()],
             );
+
+            // 6b. Published Demo Academic Routine (Fall 2026 — CSE Department)
+            $fallRoutine = AcademicRoutine::query()->firstOrCreate(
+                ['university_id' => $diu->id, 'semester_id' => $fall2026->id, 'title' => 'CSE Fall 2026 Master Class Routine'],
+                [
+                    'department_id' => $cseDept->id,
+                    'description' => 'Official published weekly timetable for Fall 2026 CSE sections.',
+                    'status' => 'published',
+                    'published_at' => now()->utc(),
+                    'created_by_user_id' => $diuAdminUser->id,
+                    'updated_by_user_id' => $diuAdminUser->id,
+                ],
+            );
+
+            $demoRoutineEntries = [
+                [$offeringSecA, '61_A', 'sunday', '09:00', '10:30', 'KT-304', 'Knowledge Tower', 'lecture'],
+                [$offeringSecA, '61_A', 'tuesday', '09:00', '10:30', 'KT-304', 'Knowledge Tower', 'lecture'],
+                [$offeringSecA, '61_A', 'tuesday', '11:00', '12:30', 'KT-Lab-2', 'Knowledge Tower', 'lab'],
+                [$offeringSecA, '61_A', 'thursday', '10:30', '12:00', 'KT-304', 'Knowledge Tower', 'tutorial'],
+                [$offeringSecB, '61_B', 'monday', '10:30', '12:00', 'KT-306', 'Knowledge Tower', 'lecture'],
+                [$offeringSecB, '61_B', 'wednesday', '10:30', '12:00', 'KT-306', 'Knowledge Tower', 'lecture'],
+                [$offeringSecB, '61_B', 'wednesday', '13:00', '14:30', 'KT-Lab-3', 'Knowledge Tower', 'lab'],
+            ];
+
+            foreach ($demoRoutineEntries as [$off, $sec, $day, $start, $end, $room, $bldg, $type]) {
+                RoutineEntry::query()->firstOrCreate(
+                    [
+                        'university_id' => $diu->id,
+                        'academic_routine_id' => $fallRoutine->id,
+                        'course_offering_id' => $off->id,
+                        'day_of_week' => $day,
+                        'start_time' => $start,
+                    ],
+                    [
+                        'semester_id' => $fall2026->id,
+                        'course_id' => $cse311->id,
+                        'teacher_membership_id' => $teacherMember->id,
+                        'section_code' => $sec,
+                        'end_time' => $end,
+                        'room_number' => $room,
+                        'building' => $bldg,
+                        'entry_type' => $type,
+                    ],
+                );
+            }
 
             // 7. Private File Storage + Access Permissions
             $syllabusFile = FileObject::query()->firstOrCreate(

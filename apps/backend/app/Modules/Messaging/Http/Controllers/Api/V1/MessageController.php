@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Messaging\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Messaging\Events\MessageReactionUpdated;
 use App\Modules\Messaging\Models\Conversation;
+use App\Modules\Messaging\Models\ConversationParticipant;
 use App\Modules\Messaging\Models\Message;
 use App\Modules\Messaging\Models\MessageReaction;
 use App\Modules\Messaging\Services\MessagingService;
@@ -15,6 +17,7 @@ use App\Shared\Support\SqlLikeEscaper;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
@@ -44,9 +47,11 @@ final class MessageController extends Controller
         $paginator = Message::query()
             ->with([
                 'sender.user:id,name,avatar_file_id',
+                'sender.primaryRole:id,slug',
                 'replyTo:id,sender_membership_id,body,message_type',
+                'replyTo.sender.user:id,name',
                 'attachments.fileObject:id,original_name,mime_type,size_bytes',
-                'reactions:id,message_id,membership_id,emoji',
+                'reactions.membership.user:id,name',
             ])
             ->withCount('readReceipts')
             ->where('university_id', $universityId)
@@ -54,7 +59,31 @@ final class MessageController extends Controller
             ->orderByDesc('id')
             ->cursorPaginate($perPage);
 
-        return ApiResponse::paginatedCursor($paginator, null, 'Messages retrieved successfully.');
+        $items = collect($paginator->items())->map(static function (Message $msg): array {
+            $arr = $msg->toArray();
+            $grouped = [];
+            foreach ($msg->reactions as $r) {
+                if (! isset($grouped[$r->emoji])) {
+                    $grouped[$r->emoji] = [
+                        'emoji' => $r->emoji,
+                        'count' => 0,
+                        'membership_ids' => [],
+                        'users' => [],
+                    ];
+                }
+                $grouped[$r->emoji]['count']++;
+                $grouped[$r->emoji]['membership_ids'][] = $r->membership_id;
+                $grouped[$r->emoji]['users'][] = [
+                    'membership_id' => $r->membership_id,
+                    'name' => $r->membership?->user?->name,
+                ];
+            }
+            $arr['reactions_summary'] = array_values($grouped);
+
+            return $arr;
+        })->all();
+
+        return ApiResponse::paginatedCursor($paginator, $items, 'Messages retrieved successfully.');
     }
 
     public function search(Request $request, string $conversationId, UniversityContext $context): JsonResponse
@@ -77,7 +106,11 @@ final class MessageController extends Controller
         $perPage = (int) ($validated['per_page'] ?? 25);
 
         $paginator = Message::query()
-            ->with(['sender.user:id,name'])
+            ->with([
+                'sender.user:id,name,avatar_file_id',
+                'attachments.fileObject:id,original_name,mime_type,size_bytes',
+                'reactions.membership.user:id,name',
+            ])
             ->where('university_id', $universityId)
             ->where('conversation_id', $conversation->id)
             ->where('body', 'like', $term)
@@ -94,6 +127,20 @@ final class MessageController extends Controller
 
         if ($conversation === null) {
             return ApiResponse::error('RESOURCE_NOT_FOUND', 'Conversation not found.', 404);
+        }
+
+        // Prevent sending in direct chat if either participant blocked the other
+        if ($conversation->type === 'direct') {
+            $senderMembershipId = (string) $context->membershipId();
+            $peerId = ConversationParticipant::query()
+                ->where('university_id', $universityId)
+                ->where('conversation_id', $conversation->id)
+                ->where('membership_id', '!=', $senderMembershipId)
+                ->value('membership_id');
+
+            if (is_string($peerId) && $this->service->isBlockedBetween($universityId, $senderMembershipId, $peerId)) {
+                return ApiResponse::error('FORBIDDEN', 'Messaging is unavailable because one of the participants is blocked.', 403);
+            }
         }
 
         $validated = $request->validate([
@@ -146,6 +193,46 @@ final class MessageController extends Controller
         }
 
         return ApiResponse::created($result['message'], 'Message sent successfully.');
+    }
+
+    public function forward(Request $request, string $conversationId, string $messageId, UniversityContext $context): JsonResponse
+    {
+        $universityId = $context->requireUniversityId();
+        $sourceConversation = Conversation::query()->where('university_id', $universityId)->find($conversationId);
+        if ($sourceConversation === null) {
+            return ApiResponse::error('RESOURCE_NOT_FOUND', 'Source conversation not found.', 404);
+        }
+        Gate::authorize('participate', $sourceConversation);
+
+        $sourceMessage = Message::query()
+            ->where('university_id', $universityId)
+            ->where('conversation_id', $sourceConversation->id)
+            ->find($messageId);
+        if ($sourceMessage === null) {
+            return ApiResponse::error('RESOURCE_NOT_FOUND', 'Message not found.', 404);
+        }
+
+        $validated = $request->validate([
+            'target_conversation_id' => ['required', 'string'],
+        ]);
+
+        $targetConversation = Conversation::query()
+            ->with('group')
+            ->where('university_id', $universityId)
+            ->find((string) $validated['target_conversation_id']);
+        if ($targetConversation === null) {
+            return ApiResponse::error('RESOURCE_NOT_FOUND', 'Target conversation not found.', 404);
+        }
+
+        Gate::authorize('sendMessage', [$targetConversation, $sourceMessage->message_type]);
+
+        $forwarded = $this->service->forwardMessage(
+            sourceMessage: $sourceMessage,
+            targetConversation: $targetConversation,
+            senderMembershipId: (string) $context->membershipId(),
+        );
+
+        return ApiResponse::created($forwarded, 'Message forwarded successfully.');
     }
 
     public function update(Request $request, string $conversationId, string $messageId, UniversityContext $context): JsonResponse
@@ -222,32 +309,86 @@ final class MessageController extends Controller
         }
 
         $validated = $request->validate([
-            'emoji' => ['required', 'string', 'max:16'],
+            'emoji' => ['required', 'string', 'min:1', 'max:16'],
+            'replace_previous' => ['sometimes', 'boolean'],
         ]);
 
+        $emoji = trim((string) $validated['emoji']);
+        $replacePrevious = (bool) ($validated['replace_previous'] ?? false);
         $membershipId = (string) $context->membershipId();
-        $existing = MessageReaction::query()
+
+        [$action, $reaction] = DB::transaction(function () use (
+            $universityId,
+            $message,
+            $membershipId,
+            $emoji,
+            $replacePrevious
+        ): array {
+            $existing = MessageReaction::query()
+                ->where('university_id', $universityId)
+                ->where('message_id', $message->id)
+                ->where('membership_id', $membershipId)
+                ->where('emoji', $emoji)
+                ->first();
+
+            if ($existing !== null) {
+                $existing->delete();
+
+                return ['removed', null];
+            }
+
+            if ($replacePrevious) {
+                MessageReaction::query()
+                    ->where('university_id', $universityId)
+                    ->where('message_id', $message->id)
+                    ->where('membership_id', $membershipId)
+                    ->delete();
+            }
+
+            $created = MessageReaction::query()->firstOrCreate(
+                [
+                    'university_id' => $universityId,
+                    'message_id' => $message->id,
+                    'membership_id' => $membershipId,
+                    'emoji' => $emoji,
+                ],
+                [
+                    'created_at' => now()->utc(),
+                ],
+            );
+
+            return [$replacePrevious ? 'changed' : 'added', $created];
+        });
+
+        $summary = $this->service->buildReactionSummary($universityId, $message->id);
+        $rawReactions = MessageReaction::query()
+            ->with('membership.user:id,name')
             ->where('university_id', $universityId)
             ->where('message_id', $message->id)
-            ->where('membership_id', $membershipId)
-            ->where('emoji', (string) $validated['emoji'])
-            ->first();
+            ->get();
 
-        if ($existing !== null) {
-            $existing->delete();
+        broadcast(new MessageReactionUpdated(
+            universityId: $universityId,
+            conversationId: $conversation->id,
+            messageId: $message->id,
+            actorMembershipId: $membershipId,
+            action: $action,
+            emoji: $emoji,
+            reactionSummary: $summary,
+        ))->toOthers();
 
-            return ApiResponse::success(['toggled' => 'removed', 'emoji' => $validated['emoji']], 'Reaction removed.');
-        }
+        $payload = [
+            'toggled' => $action === 'changed' ? 'added' : $action,
+            'action' => $action,
+            'emoji' => $emoji,
+            'reaction' => $reaction,
+            'reactions_summary' => $summary,
+            'reactions' => $rawReactions,
+        ];
 
-        $reaction = MessageReaction::create([
-            'university_id' => $universityId,
-            'message_id' => $message->id,
-            'membership_id' => $membershipId,
-            'emoji' => (string) $validated['emoji'],
-            'created_at' => now()->utc(),
-        ]);
-
-        return ApiResponse::created(['toggled' => 'added', 'reaction' => $reaction], 'Reaction added.');
+        return $action === 'removed'
+            ? ApiResponse::success($payload, 'Reaction removed.')
+            : ApiResponse::created($payload, $action === 'changed' ? 'Reaction updated.' : 'Reaction added.');
     }
 
     public function pin(string $conversationId, string $messageId, UniversityContext $context): JsonResponse

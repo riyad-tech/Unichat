@@ -12,12 +12,14 @@ use App\Modules\Authentication\Actions\VerifyEmailOtpAction;
 use App\Modules\Authentication\Exceptions\OtpCooldownException;
 use App\Modules\Authentication\Http\Requests\ResetPasswordRequest;
 use App\Modules\Authentication\Models\SecurityLoginLog;
+use App\Modules\Messaging\Models\PresenceConnection;
 use App\Modules\Notifications\Models\PushDevice;
 use App\Shared\Enums\AccountStatus;
 use App\Shared\Http\Responses\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 
 final class PasswordAndRecoveryController extends Controller
@@ -74,6 +76,78 @@ final class PasswordAndRecoveryController extends Controller
             auditAction: 'auth.account.recovered',
             successMessage: 'Account recovery completed. Your password has been updated and all prior sessions were revoked.',
         );
+    }
+
+    /**
+     * Self-service account deletion workflow (App Store / Play Store & GDPR compliance):
+     * verifies password, revokes all tokens/push devices/presence connections, anonymizes PII,
+     * soft-deletes the user record, and writes an immutable audit log.
+     */
+    public function deleteAccount(Request $request): JsonResponse
+    {
+        /** @var User|null $user */
+        $user = $request->user();
+        if ($user === null) {
+            return ApiResponse::error('UNAUTHENTICATED', 'Authentication required.', 401);
+        }
+
+        if ($user->is_super_admin) {
+            return ApiResponse::error(
+                'FORBIDDEN',
+                'Super Administrator accounts cannot self-delete; transfer platform ownership first.',
+                403,
+            );
+        }
+
+        $validated = $request->validate([
+            'password' => ['required', 'string'],
+            'reason' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        if (! Hash::check((string) $validated['password'], (string) $user->password)) {
+            return ApiResponse::error('INVALID_CREDENTIALS', 'Password confirmation failed.', 422);
+        }
+
+        DB::transaction(function () use ($user, $validated, $request): void {
+            $now = now()->utc();
+            $originalEmail = $user->email;
+
+            $user->tokens()->delete();
+
+            PushDevice::query()
+                ->where('user_id', $user->id)
+                ->update(['is_active' => false, 'revoked_at' => $now]);
+
+            PresenceConnection::query()
+                ->where('user_id', $user->id)
+                ->delete();
+
+            AuditLog::create([
+                'actor_user_id' => $user->id,
+                'action' => 'auth.account.deleted',
+                'auditable_type' => User::class,
+                'auditable_id' => $user->id,
+                'metadata_json' => [
+                    'reason' => $validated['reason'] ?? null,
+                    'email_sha256' => hash('sha256', strtolower($originalEmail)),
+                ],
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'created_at' => $now,
+            ]);
+
+            $user->forceFill([
+                'name' => 'Deleted User',
+                'email' => sprintf('deleted+%s@redacted.unichat.invalid', $user->id),
+                'phone' => null,
+                'avatar_file_id' => null,
+                'status' => AccountStatus::Suspended->value,
+            ])->save();
+
+            $user->delete();
+        });
+
+        return ApiResponse::success(null, 'Your account has been scheduled for deletion and all sessions were revoked.');
     }
 
     private function issueSensitiveOtp(

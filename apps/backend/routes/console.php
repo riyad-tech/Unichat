@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Calendar\Jobs\DispatchDueRemindersJob;
+use App\Modules\Messaging\Services\PresenceService;
 use App\Modules\Notifications\Services\NotificationDispatcherService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -26,3 +27,12 @@ Artisan::command('unichat:retry-failed-notifications', function (NotificationDis
 Schedule::job(new DispatchDueRemindersJob)
     ->everyMinute()
     ->withoutOverlapping();
+
+Artisan::command('unichat:prune-presence', function (PresenceService $presence): void {
+    $pruned = $presence->pruneExpiredConnections();
+    $this->info("Pruned {$pruned} expired presence connections.");
+})->purpose('Remove stale expired presence connections');
+
+Schedule::call(static function (PresenceService $presence): void {
+    $presence->pruneExpiredConnections();
+})->everyMinute()->name('prune-expired-presence-connections')->withoutOverlapping();

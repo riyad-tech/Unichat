@@ -11,6 +11,7 @@ import {
   Input,
   LoadingRows,
   Modal,
+  PageHeader,
   Select,
   SuccessBanner,
 } from '@/components/ui/Primitives';
@@ -108,19 +109,16 @@ export default function SuperAdminAdminsPage() {
   return (
     <PortalShell portal="super_admin">
       <div className="space-y-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">University Admin Management</h1>
-            <p className="mt-0.5 text-xs text-[var(--uc-text-secondary)]">
-              Delegate tenant-scoped University Admin permissions explicitly — never auto-assigned
-              by email domain.
-            </p>
-          </div>
-          <Button onClick={() => setAssignOpen(true)}>
-            <ShieldPlus className="h-4 w-4" />
-            Assign University Admin
-          </Button>
-        </div>
+        <PageHeader
+          title="University Admin Management"
+          subtitle="Delegate tenant-scoped University Admin permissions explicitly — never auto-assigned by email domain."
+          actions={
+            <Button size="sm" onClick={() => setAssignOpen(true)}>
+              <ShieldPlus className="h-3.5 w-3.5" />
+              Assign University Admin
+            </Button>
+          }
+        />
 
         {error ? <ErrorBanner message={error} onRetry={() => void load()} /> : null}
         {success ? <SuccessBanner message={success} /> : null}

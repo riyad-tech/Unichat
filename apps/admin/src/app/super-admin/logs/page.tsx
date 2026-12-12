@@ -9,6 +9,7 @@ import {
   ErrorBanner,
   Input,
   LoadingRows,
+  PageHeader,
   cn,
 } from '@/components/ui/Primitives';
 import { apiPaginatedRequest, ApiClientError, formatTimestamp } from '@/lib/api/client';
@@ -77,40 +78,38 @@ export default function SuperAdminLogsPage() {
   return (
     <PortalShell portal="super_admin">
       <div className="space-y-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">Activity & Security Logs</h1>
-            <p className="mt-0.5 text-xs text-[var(--uc-text-secondary)]">
-              Append-only operational audit trail and authentication security event stream.
-            </p>
-          </div>
-          <div className="inline-flex rounded-xl border border-[var(--uc-border)] bg-[var(--uc-surface)] p-1">
-            <button
-              type="button"
-              onClick={() => setTab('audit')}
-              className={cn(
-                'rounded-lg px-3.5 py-1.5 text-xs font-semibold cursor-pointer',
-                tab === 'audit'
-                  ? 'bg-[var(--uc-brand)] text-white'
-                  : 'text-[var(--uc-text-secondary)]',
-              )}
-            >
-              Activity Audit Logs
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab('security')}
-              className={cn(
-                'rounded-lg px-3.5 py-1.5 text-xs font-semibold cursor-pointer',
-                tab === 'security'
-                  ? 'bg-[var(--uc-brand)] text-white'
-                  : 'text-[var(--uc-text-secondary)]',
-              )}
-            >
-              Security Login Logs
-            </button>
-          </div>
-        </div>
+        <PageHeader
+          title="Activity & Security Logs"
+          subtitle="Append-only operational audit trail and authentication security event stream."
+          actions={
+            <div className="inline-flex rounded-[var(--uc-radius-md)] border border-[var(--uc-border)] bg-[var(--uc-surface-subtle)] p-0.5">
+              <button
+                type="button"
+                onClick={() => setTab('audit')}
+                className={cn(
+                  'rounded-[6px] px-3 py-1.5 text-[12.5px] font-medium cursor-pointer transition-colors',
+                  tab === 'audit'
+                    ? 'bg-[var(--uc-surface)] text-[var(--uc-text)] shadow-2xs'
+                    : 'text-[var(--uc-text-secondary)] hover:text-[var(--uc-text)]',
+                )}
+              >
+                Activity Audit Logs
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab('security')}
+                className={cn(
+                  'rounded-[6px] px-3 py-1.5 text-[12.5px] font-medium cursor-pointer transition-colors',
+                  tab === 'security'
+                    ? 'bg-[var(--uc-surface)] text-[var(--uc-text)] shadow-2xs'
+                    : 'text-[var(--uc-text-secondary)] hover:text-[var(--uc-text)]',
+                )}
+              >
+                Security Login Logs
+              </button>
+            </div>
+          }
+        />
 
         <div className="relative max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--uc-text-muted)]" />

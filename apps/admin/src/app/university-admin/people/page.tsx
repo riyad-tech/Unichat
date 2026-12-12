@@ -11,6 +11,7 @@ import {
   ErrorBanner,
   Input,
   LoadingRows,
+  PageHeader,
   SuccessBanner,
   cn,
 } from '@/components/ui/Primitives';
@@ -108,40 +109,38 @@ export default function UniversityAdminPeoplePage() {
   return (
     <PortalShell portal="university_admin">
       <div className="space-y-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">Teacher & Student Management</h1>
-            <p className="mt-0.5 text-xs text-[var(--uc-text-secondary)]">
-              Manage faculty and student memberships scoped strictly to your university.
-            </p>
-          </div>
-          <div className="inline-flex rounded-xl border border-[var(--uc-border)] bg-[var(--uc-surface)] p-1">
-            <button
-              type="button"
-              onClick={() => setTab('teachers')}
-              className={cn(
-                'rounded-lg px-3.5 py-1.5 text-xs font-semibold cursor-pointer',
-                tab === 'teachers'
-                  ? 'bg-[var(--uc-brand)] text-white'
-                  : 'text-[var(--uc-text-secondary)]',
-              )}
-            >
-              Teachers
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab('students')}
-              className={cn(
-                'rounded-lg px-3.5 py-1.5 text-xs font-semibold cursor-pointer',
-                tab === 'students'
-                  ? 'bg-[var(--uc-brand)] text-white'
-                  : 'text-[var(--uc-text-secondary)]',
-              )}
-            >
-              Students
-            </button>
-          </div>
-        </div>
+        <PageHeader
+          title="Teacher & Student Management"
+          subtitle="Manage faculty and student memberships scoped strictly to your university."
+          actions={
+            <div className="inline-flex rounded-[var(--uc-radius-md)] border border-[var(--uc-border)] bg-[var(--uc-surface-subtle)] p-0.5">
+              <button
+                type="button"
+                onClick={() => setTab('teachers')}
+                className={cn(
+                  'rounded-[6px] px-3 py-1.5 text-[12.5px] font-medium cursor-pointer transition-colors',
+                  tab === 'teachers'
+                    ? 'bg-[var(--uc-surface)] text-[var(--uc-text)] shadow-2xs'
+                    : 'text-[var(--uc-text-secondary)] hover:text-[var(--uc-text)]',
+                )}
+              >
+                Teachers
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab('students')}
+                className={cn(
+                  'rounded-[6px] px-3 py-1.5 text-[12.5px] font-medium cursor-pointer transition-colors',
+                  tab === 'students'
+                    ? 'bg-[var(--uc-surface)] text-[var(--uc-text)] shadow-2xs'
+                    : 'text-[var(--uc-text-secondary)] hover:text-[var(--uc-text)]',
+                )}
+              >
+                Students
+              </button>
+            </div>
+          }
+        />
 
         <div className="relative max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--uc-text-muted)]" />

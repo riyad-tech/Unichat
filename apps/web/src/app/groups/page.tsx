@@ -13,7 +13,9 @@ import {
   Input,
   LoadingSkeleton,
   Modal,
+  PageHeader,
   Select,
+  Tabs,
   Textarea,
   cn,
 } from '@/components/ui/Primitives';
@@ -126,52 +128,30 @@ export default function GroupsPage() {
 
   return (
     <AppShell>
-      <div className="space-y-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">{t.groups.title}</h1>
-            <p className="mt-0.5 text-xs text-[var(--uc-text-secondary)]">
-              Course, section, department, announcement, and study groups isolated to your active
-              university.
-            </p>
-          </div>
+      <div className="space-y-6">
+        <PageHeader
+          title={t.groups.title}
+          subtitle="Course, section, department, announcement, and study communities isolated to your active university."
+          actions={
+            <Tabs
+              active={tab}
+              onChange={setTab}
+              items={[
+                { key: 'my', label: t.groups.myGroups, count: myGroups.length },
+                { key: 'discover', label: t.groups.discoverGroups, count: discoverGroups.length },
+              ]}
+            />
+          }
+        />
 
-          <div className="inline-flex rounded-xl border border-[var(--uc-border)] bg-[var(--uc-surface)] p-1">
-            <button
-              type="button"
-              onClick={() => setTab('my')}
-              className={cn(
-                'rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
-                tab === 'my'
-                  ? 'bg-[var(--uc-brand)] text-white'
-                  : 'text-[var(--uc-text-secondary)] hover:text-[var(--uc-text)]',
-              )}
-            >
-              {t.groups.myGroups} ({myGroups.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab('discover')}
-              className={cn(
-                'rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
-                tab === 'discover'
-                  ? 'bg-[var(--uc-brand)] text-white'
-                  : 'text-[var(--uc-text-secondary)] hover:text-[var(--uc-text)]',
-              )}
-            >
-              {t.groups.discoverGroups}
-            </button>
-          </div>
-        </div>
-
-        {/* Search & Group Type Filter */}
-        <div className="flex flex-col gap-3 sm:flex-row">
+        {/* Search & Community Category Filter */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--uc-text-muted)]" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--uc-text-muted)]" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search groups by name, course code, or department..."
+              placeholder="Search groups by name, course code, or department"
               className="pl-9"
             />
           </div>

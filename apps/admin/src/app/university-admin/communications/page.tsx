@@ -12,6 +12,7 @@ import {
   Input,
   LoadingRows,
   Modal,
+  PageHeader,
   Select,
   SuccessBanner,
   Textarea,
@@ -188,23 +189,18 @@ export default function UniversityAdminCommunicationsPage() {
   return (
     <PortalShell portal="university_admin">
       <div className="space-y-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">
-              Announcements, University Events & Reports
-            </h1>
-            <p className="mt-0.5 text-xs text-[var(--uc-text-secondary)]">
-              Broadcast official notices, schedule university calendar events, and moderate
-              campus reports.
-            </p>
-          </div>
-          {tab === 'events' ? (
-            <Button onClick={() => setEventModalOpen(true)}>
-              <Plus className="h-4 w-4" />
-              Add University Event
-            </Button>
-          ) : null}
-        </div>
+        <PageHeader
+          title="Announcements, University Events & Reports"
+          subtitle="Broadcast official notices, schedule university calendar events, and moderate campus reports."
+          actions={
+            tab === 'events' ? (
+              <Button size="sm" onClick={() => setEventModalOpen(true)}>
+                <Plus className="h-3.5 w-3.5" />
+                Add University Event
+              </Button>
+            ) : undefined
+          }
+        />
 
         <div className="flex flex-wrap gap-1.5">
           {(

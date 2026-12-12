@@ -7,7 +7,15 @@ import type {
   SelectHTMLAttributes,
   TextareaHTMLAttributes,
 } from 'react';
-import { AlertCircle, AlertTriangle, RefreshCw, X } from 'lucide-react';
+import {
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  RefreshCw,
+  X,
+} from 'lucide-react';
 
 export function cn(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(' ');
@@ -26,24 +34,25 @@ export function Button({
   ...props
 }: ButtonProps) {
   const variants = {
-    primary: 'bg-[var(--uc-brand)] text-white hover:bg-[var(--uc-brand-hover)] disabled:opacity-50',
+    primary:
+      'bg-[var(--uc-ink-solid)] text-[var(--uc-ink-solid-text)] hover:bg-[var(--uc-ink-solid-hover)] shadow-[var(--uc-shadow-xs)] disabled:opacity-45',
     secondary:
-      'bg-[var(--uc-surface)] text-[var(--uc-text)] border border-[var(--uc-border)] hover:bg-[var(--uc-surface-subtle)] disabled:opacity-50',
+      'bg-[var(--uc-surface)] text-[var(--uc-text)] border border-[var(--uc-border)] hover:bg-[var(--uc-surface-subtle)] shadow-[var(--uc-shadow-xs)] disabled:opacity-45',
     ghost:
-      'bg-transparent text-[var(--uc-text-secondary)] hover:bg-[var(--uc-surface-subtle)] hover:text-[var(--uc-text)] disabled:opacity-50',
-    danger: 'bg-red-600 text-white hover:bg-red-700 disabled:opacity-50',
+      'bg-transparent text-[var(--uc-text-secondary)] hover:bg-[var(--uc-surface-subtle)] hover:text-[var(--uc-text)] disabled:opacity-45',
+    danger: 'bg-rose-600 text-white hover:bg-rose-700 shadow-[var(--uc-shadow-xs)] disabled:opacity-45',
   };
   const sizes = {
-    sm: 'h-8 px-3 text-xs rounded-lg gap-1.5',
-    md: 'h-9 px-4 text-sm rounded-lg gap-2',
-    lg: 'h-10 px-5 text-sm rounded-xl gap-2',
+    sm: 'h-8 px-3.5 text-xs rounded-full gap-1.5',
+    md: 'h-9 px-4 text-[13px] rounded-full gap-2',
+    lg: 'h-10 px-5 text-sm rounded-full gap-2',
   };
 
   return (
     <button
       type={type}
       className={cn(
-        'inline-flex items-center justify-center font-medium transition-colors cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--uc-brand)]',
+        'inline-flex items-center justify-center font-medium transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.985] cursor-pointer disabled:cursor-not-allowed disabled:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--uc-brand)]',
         variants[variant],
         sizes[size],
         className,
@@ -57,11 +66,59 @@ export function Card({ children, className }: { children: ReactNode; className?:
   return (
     <div
       className={cn(
-        'rounded-xl border border-[var(--uc-border)] bg-[var(--uc-surface)] shadow-[0_1px_2px_rgba(15,23,42,0.04)]',
+        'rounded-[var(--uc-radius-lg)] border border-[var(--uc-border)]/70 bg-[var(--uc-surface)] shadow-[var(--uc-shadow-sm)]',
         className,
       )}
     >
       {children}
+    </div>
+  );
+}
+
+export function AvatarBadge({
+  name,
+  size = 'md',
+  className,
+}: {
+  name: string;
+  size?: 'sm' | 'md' | 'lg';
+  className?: string;
+}) {
+  const initials = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? '')
+    .join('');
+
+  const palettes = [
+    'bg-[#FFE8DF] text-[#C85A36] dark:bg-[#3A221B] dark:text-[#F6A082]',
+    'bg-[#E3F2FD] text-[#1D6FA5] dark:bg-[#192A38] dark:text-[#7CC4F8]',
+    'bg-[#E8F5E9] text-[#2E7D32] dark:bg-[#192F1E] dark:text-[#7CE08A]',
+    'bg-[#F3E8FF] text-[#6B3FA0] dark:bg-[#291E38] dark:text-[#C59EF5]',
+    'bg-[#FEF3C7] text-[#A16207] dark:bg-[#332914] dark:text-[#FCD34D]',
+    'bg-[#E0F2FE] text-[#0369A1] dark:bg-[#162C3A] dark:text-[#7DD3FC]',
+  ];
+  let hash = 0;
+  for (let i = 0; i < name.length; i += 1) {
+    hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  }
+  const tint = palettes[hash % palettes.length] ?? palettes[0];
+
+  const sizeClass =
+    size === 'sm' ? 'h-8 w-8 text-[11px]' : size === 'lg' ? 'h-12 w-12 text-sm' : 'h-9 w-9 text-xs';
+
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        'flex shrink-0 items-center justify-center rounded-full font-semibold',
+        tint,
+        sizeClass,
+        className,
+      )}
+    >
+      {initials || 'U'}
     </div>
   );
 }
@@ -78,21 +135,20 @@ export function Badge({
   className?: string;
 }) {
   const tones: Record<BadgeTone, string> = {
-    neutral: 'bg-[var(--uc-surface-subtle)] text-[var(--uc-text-secondary)] border-[var(--uc-border)]',
-    brand: 'bg-[var(--uc-brand-soft)] text-[var(--uc-brand)] border-blue-200 dark:border-blue-800/60',
-    success:
-      'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60',
-    warning:
-      'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60',
-    danger:
-      'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800/60',
-    info: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/60',
+    neutral:
+      'bg-[var(--uc-surface-subtle)] text-[var(--uc-text-secondary)] border-[var(--uc-border)]',
+    brand:
+      'bg-[var(--uc-brand-soft)] text-[var(--uc-brand)] border-[var(--uc-brand-border)]',
+    success: 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:text-emerald-300',
+    warning: 'bg-amber-500/10 text-amber-800 border-amber-500/25 dark:text-amber-300',
+    danger: 'bg-red-500/10 text-red-700 border-red-500/25 dark:text-red-300',
+    info: 'bg-sky-500/10 text-sky-700 border-sky-500/25 dark:text-sky-300',
   };
 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium',
+        'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium leading-4',
         tones[tone],
         className,
       )}
@@ -102,11 +158,79 @@ export function Badge({
   );
 }
 
+export function Keycap({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <kbd
+      className={cn(
+        'inline-flex h-5 min-w-5 items-center justify-center rounded border border-[var(--uc-border-strong)] bg-[var(--uc-surface-subtle)] px-1.5 font-mono-meta text-[10px] font-medium text-[var(--uc-text-muted)]',
+        className,
+      )}
+    >
+      {children}
+    </kbd>
+  );
+}
+
+export function PageHeader({
+  title,
+  subtitle,
+  meta,
+  actions,
+}: {
+  title: string;
+  subtitle?: string;
+  meta?: ReactNode;
+  actions?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-3 border-b border-[var(--uc-border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        {meta ? (
+          <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-[var(--uc-text-muted)]">
+            {meta}
+          </div>
+        ) : null}
+        <h1 className="text-xl font-semibold tracking-[-0.015em] text-[var(--uc-text)] sm:text-2xl">
+          {title}
+        </h1>
+        {subtitle ? (
+          <p className="mt-1 text-[13px] leading-relaxed text-[var(--uc-text-secondary)]">
+            {subtitle}
+          </p>
+        ) : null}
+      </div>
+      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+    </div>
+  );
+}
+
+export function SectionHeader({
+  title,
+  count,
+  action,
+}: {
+  title: string;
+  count?: number | string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="flex items-center gap-2">
+        <h2 className="text-sm font-semibold text-[var(--uc-text)]">{title}</h2>
+        {count !== undefined ? (
+          <span className="font-mono-meta text-xs text-[var(--uc-text-muted)]">{count}</span>
+        ) : null}
+      </div>
+      {action ? <div>{action}</div> : null}
+    </div>
+  );
+}
+
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       className={cn(
-        'h-9 w-full rounded-lg border border-[var(--uc-border)] bg-[var(--uc-surface)] px-3 text-sm text-[var(--uc-text)] placeholder:text-[var(--uc-text-muted)] focus:border-[var(--uc-brand)] focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:opacity-60',
+        'h-9 w-full rounded-lg border border-[var(--uc-border-strong)] bg-[var(--uc-surface)] px-3 text-[13px] text-[var(--uc-text)] placeholder:text-[var(--uc-text-muted)] transition-[border-color,box-shadow] duration-150 focus:border-[var(--uc-brand)] focus:outline-none focus:ring-2 focus:ring-[var(--uc-brand)]/15 disabled:opacity-55',
         className,
       )}
       {...props}
@@ -118,7 +242,7 @@ export function Select({ className, children, ...props }: SelectHTMLAttributes<H
   return (
     <select
       className={cn(
-        'h-9 w-full rounded-lg border border-[var(--uc-border)] bg-[var(--uc-surface)] px-3 text-sm text-[var(--uc-text)] focus:border-[var(--uc-brand)] focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:opacity-60',
+        'h-9 w-full rounded-lg border border-[var(--uc-border-strong)] bg-[var(--uc-surface)] px-3 text-[13px] text-[var(--uc-text)] transition-[border-color,box-shadow] duration-150 focus:border-[var(--uc-brand)] focus:outline-none focus:ring-2 focus:ring-[var(--uc-brand)]/15 disabled:opacity-55',
         className,
       )}
       {...props}
@@ -132,11 +256,53 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
   return (
     <textarea
       className={cn(
-        'w-full rounded-lg border border-[var(--uc-border)] bg-[var(--uc-surface)] px-3 py-2 text-sm text-[var(--uc-text)] placeholder:text-[var(--uc-text-muted)] focus:border-[var(--uc-brand)] focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:opacity-60',
+        'w-full rounded-lg border border-[var(--uc-border-strong)] bg-[var(--uc-surface)] px-3 py-2 text-[13px] text-[var(--uc-text)] placeholder:text-[var(--uc-text-muted)] transition-[border-color,box-shadow] duration-150 focus:border-[var(--uc-brand)] focus:outline-none focus:ring-2 focus:ring-[var(--uc-brand)]/15 disabled:opacity-55',
         className,
       )}
       {...props}
     />
+  );
+}
+
+export function PaginationBar({
+  page,
+  lastPage,
+  total,
+  onPageChange,
+}: {
+  page: number;
+  lastPage: number;
+  total?: number;
+  onPageChange: (next: number) => void;
+}) {
+  if (lastPage <= 1) return null;
+  return (
+    <div className="flex items-center justify-between border-t border-[var(--uc-border)] px-4 py-3 text-xs text-[var(--uc-text-muted)]">
+      <span className="font-mono-meta">
+        Page {page} of {lastPage}
+        {total !== undefined ? ` · ${total} items` : ''}
+      </span>
+      <div className="flex items-center gap-1.5">
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={page <= 1}
+          onClick={() => onPageChange(page - 1)}
+        >
+          <ChevronLeft className="h-3.5 w-3.5" />
+          Prev
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={page >= lastPage}
+          onClick={() => onPageChange(page + 1)}
+        >
+          Next
+          <ChevronRight className="h-3.5 w-3.5" />
+        </Button>
+      </div>
+    </div>
   );
 }
 
@@ -150,7 +316,7 @@ export function ErrorBanner({
   return (
     <div
       role="alert"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-200"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-500/25 bg-red-500/8 px-4 py-3 text-xs text-red-800 dark:text-red-200"
     >
       <div className="flex items-center gap-2">
         <AlertCircle className="h-4 w-4 shrink-0" />
@@ -168,8 +334,9 @@ export function ErrorBanner({
 
 export function SuccessBanner({ message }: { message: string }) {
   return (
-    <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200">
-      {message}
+    <div className="flex items-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/8 px-4 py-3 text-xs text-emerald-800 dark:text-emerald-200">
+      <CheckCircle2 className="h-4 w-4 shrink-0" />
+      <span>{message}</span>
     </div>
   );
 }
@@ -180,7 +347,7 @@ export function LoadingRows({ rows = 4 }: { rows?: number }) {
       {Array.from({ length: rows }).map((_, i) => (
         <div
           key={i}
-          className="h-14 animate-pulse rounded-xl border border-[var(--uc-border)] bg-[var(--uc-surface-subtle)]/70"
+          className="h-14 rounded-xl border border-[var(--uc-border)] bg-[var(--uc-surface-subtle)]/80"
         />
       ))}
     </div>
@@ -203,7 +370,7 @@ export function Modal({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -211,13 +378,13 @@ export function Modal({
     >
       <div
         className={cn(
-          'max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-[var(--uc-border)] bg-[var(--uc-surface)] p-5 shadow-2xl',
+          'max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-[var(--uc-border-strong)] bg-[var(--uc-surface)] p-5 shadow-[var(--uc-shadow-md)] uc-enter',
           maxWidth,
         )}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between border-b border-[var(--uc-border)] pb-3">
-          <h2 className="text-base font-semibold">{title}</h2>
+          <h2 className="text-sm font-semibold text-[var(--uc-text)]">{title}</h2>
           <button
             type="button"
             onClick={onClose}
@@ -253,22 +420,22 @@ export function ConfirmDialog({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-[2px]"
       role="alertdialog"
       aria-modal="true"
       aria-label={title}
       onClick={onCancel}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-[var(--uc-border)] bg-[var(--uc-surface)] p-5 shadow-2xl"
+        className="w-full max-w-md rounded-2xl border border-[var(--uc-border-strong)] bg-[var(--uc-surface)] p-5 shadow-[var(--uc-shadow-md)] uc-enter"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-500/12 text-red-600 dark:text-red-400">
             <AlertTriangle className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-[var(--uc-text)]">{title}</h2>
+            <h2 className="text-sm font-semibold text-[var(--uc-text)]">{title}</h2>
             <p className="mt-1 text-xs leading-relaxed text-[var(--uc-text-secondary)]">
               {description}
             </p>

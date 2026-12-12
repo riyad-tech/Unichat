@@ -51,6 +51,7 @@ Route::prefix('auth')->name('auth.')->group(static function (): void {
         Route::get('/me', [AuthController::class, 'me'])->name('me');
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
         Route::post('/logout-all', [AuthController::class, 'logoutAll'])->name('logout-all');
+        Route::delete('/account', [PasswordAndRecoveryController::class, 'deleteAccount'])->name('account.delete');
 
         // Session management
         Route::get('/sessions', [SessionAndDeviceController::class, 'listSessions'])->name('sessions.index');

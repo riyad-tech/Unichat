@@ -10,6 +10,7 @@ import {
   ErrorBanner,
   Input,
   LoadingRows,
+  PageHeader,
   SuccessBanner,
 } from '@/components/ui/Primitives';
 import { apiRequest, ApiClientError } from '@/lib/api/client';
@@ -92,19 +93,16 @@ export default function SuperAdminSettingsPage() {
   return (
     <PortalShell portal="super_admin">
       <form onSubmit={handleSave} className="space-y-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">System Configuration</h1>
-            <p className="mt-0.5 text-xs text-[var(--uc-text-secondary)]">
-              Manage platform-wide settings stored in global_settings with full before/after audit
-              trails.
-            </p>
-          </div>
-          <Button type="submit" disabled={saving || loading}>
-            <Save className="h-4 w-4" />
-            {saving ? 'Saving...' : 'Save Configuration'}
-          </Button>
-        </div>
+        <PageHeader
+          title="System Configuration"
+          subtitle="Manage platform-wide settings stored in global_settings with full before/after audit trails."
+          actions={
+            <Button type="submit" size="sm" disabled={saving || loading}>
+              <Save className="h-3.5 w-3.5" />
+              {saving ? 'Saving...' : 'Save Configuration'}
+            </Button>
+          }
+        />
 
         {error ? <ErrorBanner message={error} onRetry={() => void load()} /> : null}
         {success ? <SuccessBanner message={success} /> : null}

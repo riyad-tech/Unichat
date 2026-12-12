@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" fill="none">
+  <defs>
+    <filter id="p" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#1B2128" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="540" rx="28" fill="#EEF2F6"/>
+
+  <!-- Header -->
+  <text x="36" y="54" font-family="Inter, -apple-system, sans-serif" font-size="19" font-weight="600" fill="#1B2128">Unified Multi-Role Portals</text>
+  <text x="36" y="76" font-family="Inter, -apple-system, sans-serif" font-size="12.5" fill="#5C6776">Consistent airy floating-card workspace across Faculty, University Admin, and Super Admin planes</text>
+
+  <!-- CARD 1: TEACHER PORTAL -->
+  <rect x="36" y="104" width="364" height="404" rx="24" fill="#FFFFFF" filter="url(#p)"/>
+  <rect x="58" y="126" width="112" height="24" rx="12" fill="#EF7E5A" fill-opacity="0.14"/>
+  <text x="114" y="142" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#EF7E5A">Teacher Portal</text>
+  <text x="58" y="176" font-family="Inter, sans-serif" font-size="16" font-weight="600" fill="#1B2128">Faculty Workspace</text>
+  <text x="58" y="196" font-family="Inter, sans-serif" font-size="11.5" fill="#8B96A6">Announcements · Grading · Student Chats</text>
+
+  <rect x="58" y="216" width="320" height="72" rx="16" fill="#F4F7FA"/>
+  <text x="74" y="240" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1B2128">Notice Read Coverage</text>
+  <text x="362" y="240" text-anchor="end" font-family="ui-monospace, monospace" font-size="12" font-weight="600" fill="#EF7E5A">91%</text>
+  <rect x="74" y="252" width="288" height="8" rx="4" fill="#E7ECF2"/>
+  <rect x="74" y="252" width="262" height="8" rx="4" fill="#EF7E5A"/>
+  <text x="74" y="276" font-family="Inter, sans-serif" font-size="10.5" fill="#8B96A6">41 / 45 students read · 38 acknowledged</text>
+
+  <rect x="58" y="300" width="320" height="62" rx="16" fill="#F4F7FA"/>
+  <text x="74" y="324" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1B2128">4-Column Student Inbox</text>
+  <text x="74" y="344" font-family="Inter, sans-serif" font-size="11" fill="#5C6776">Student ID, course context, files &amp; moderation</text>
+
+  <rect x="58" y="374" width="320" height="62" rx="16" fill="#F4F7FA"/>
+  <text x="74" y="398" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1B2128">Assessments &amp; Grading</text>
+  <text x="74" y="418" font-family="Inter, sans-serif" font-size="11" fill="#5C6776">PDF downloads, weights, late rules &amp; rubrics</text>
+
+  <rect x="58" y="452" width="320" height="36" rx="18" fill="#20242A"/>
+  <text x="218" y="474" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">/teacher · Teaching Routine &amp; Courses</text>
+
+  <!-- CARD 2: UNIVERSITY ADMIN -->
+  <rect x="418" y="104" width="364" height="404" rx="24" fill="#FFFFFF" filter="url(#p)"/>
+  <rect x="440" y="126" width="136" height="24" rx="12" fill="#2563EB" fill-opacity="0.12"/>
+  <text x="508" y="142" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#2563EB">University Admin</text>
+  <text x="440" y="176" font-family="Inter, sans-serif" font-size="16" font-weight="600" fill="#1B2128">Tenant Governance</text>
+  <text x="440" y="196" font-family="Inter, sans-serif" font-size="11.5" fill="#8B96A6">Strictly isolated per X-University-ID</text>
+
+  <rect x="440" y="216" width="320" height="72" rx="16" fill="#F4F7FA"/>
+  <text x="456" y="240" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1B2128">Routine Conflict Engine</text>
+  <text x="456" y="260" font-family="Inter, sans-serif" font-size="11" fill="#5C6776">Blocks teacher, classroom &amp; section clashes</text>
+  <text x="456" y="276" font-family="Inter, sans-serif" font-size="10.5" fill="#15803D">✓ Audited override + instant push alerts</text>
+
+  <rect x="440" y="300" width="320" height="62" rx="16" fill="#F4F7FA"/>
+  <text x="456" y="324" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1B2128">Student Verification Queue</text>
+  <text x="456" y="344" font-family="Inter, sans-serif" font-size="11" fill="#5C6776">Private ID card review, approve / reject</text>
+
+  <rect x="440" y="374" width="320" height="62" rx="16" fill="#F4F7FA"/>
+  <text x="456" y="398" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1B2128">Academics &amp; Official Groups</text>
+  <text x="456" y="418" font-family="Inter, sans-serif" font-size="11" fill="#5C6776">Departments, programs, semesters, courses</text>
+
+  <rect x="440" y="452" width="320" height="36" rx="18" fill="#20242A"/>
+  <text x="600" y="474" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">/university-admin · Campus Operations</text>
+
+  <!-- CARD 3: SUPER ADMIN -->
+  <rect x="800" y="104" width="364" height="404" rx="24" fill="#FFFFFF" filter="url(#p)"/>
+  <rect x="822" y="126" width="114" height="24" rx="12" fill="#20242A"/>
+  <text x="879" y="142" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">Super Admin</text>
+  <text x="822" y="176" font-family="Inter, sans-serif" font-size="16" font-weight="600" fill="#1B2128">Platform Control Plane</text>
+  <text x="822" y="196" font-family="Inter, sans-serif" font-size="11.5" fill="#8B96A6">Multi-university SaaS telemetry &amp; security</text>
+
+  <rect x="822" y="216" width="320" height="72" rx="16" fill="#F4F7FA"/>
+  <text x="838" y="240" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1B2128">University Tenant Directory</text>
+  <text x="838" y="260" font-family="Inter, sans-serif" font-size="11" fill="#5C6776">Onboard universities, assign tenant admins</text>
+  <text x="838" y="276" font-family="ui-monospace, monospace" font-size="10.5" fill="#2563EB">Zero hardcoded institution logic</text>
+
+  <rect x="822" y="300" width="320" height="62" rx="16" fill="#F4F7FA"/>
+  <text x="838" y="324" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1B2128">Immutable Audit &amp; Security Logs</text>
+  <text x="838" y="344" font-family="Inter, sans-serif" font-size="11" fill="#5C6776">Login telemetry, RBAC &amp; moderation escalations</text>
+
+  <rect x="822" y="374" width="320" height="62" rx="16" fill="#F4F7FA"/>
+  <text x="838" y="398" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1B2128">Global Platform Settings</text>
+  <text x="838" y="418" font-family="Inter, sans-serif" font-size="11" fill="#5C6776">Rate limits, storage policies &amp; feature flags</text>
+
+  <rect x="822" y="452" width="320" height="36" rx="18" fill="#20242A"/>
+  <text x="982" y="474" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">/super-admin · Global Governance</text>
+</svg>

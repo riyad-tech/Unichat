@@ -14,6 +14,7 @@ export class ApiClientError extends Error {
     public readonly code: string,
     message: string,
     public readonly fields?: Record<string, string[]>,
+    public readonly rawError?: Record<string, unknown>,
   ) {
     super(message);
     this.name = 'ApiClientError';
@@ -140,12 +141,13 @@ export async function apiRequest<T>(
   const payload = (await response.json()) as ApiResponse<T> | ApiErrorResponse;
 
   if (!response.ok || !payload.success) {
-    const err = payload as ApiErrorResponse;
+    const err = payload as ApiErrorResponse & { error?: Record<string, unknown> };
     throw new ApiClientError(
       response.status,
       err.error?.code ?? 'UNKNOWN_ERROR',
       err.error?.message ?? 'Unexpected API error.',
       err.error?.fields,
+      err.error as Record<string, unknown> | undefined,
     );
   }
 
@@ -167,7 +169,10 @@ export async function downloadProtectedFile(
 ): Promise<void> {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   const headers = buildHeaders(options, true);
-  const res = await fetch(`${API_BASE_URL}${normalizedPath}`, { headers });
+  const res = await fetch(`${resolveApiBaseUrl()}${normalizedPath}`, {
+    headers,
+    credentials: 'include',
+  });
   if (!res.ok) {
     throw new ApiClientError(res.status, 'DOWNLOAD_FAILED', 'Unable to download private file.');
   }
@@ -184,7 +189,7 @@ export async function downloadProtectedFile(
 
 export function formatTimestamp(
   iso: string | null | undefined,
-  timeZone = UNICHAT_CONFIG.defaultDisplayTimezone,
+  timeZone: string = UNICHAT_CONFIG.defaultDisplayTimezone,
 ): string {
   if (!iso) return '—';
   return new Intl.DateTimeFormat('en-GB', {

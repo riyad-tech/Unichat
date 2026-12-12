@@ -17,12 +17,13 @@ enum NotificationType: string
     case VerificationApproved = 'verification_approved';
     case VerificationRejected = 'verification_rejected';
     case UniversityAnnouncement = 'university_announcement';
+    case RoutineUpdated = 'routine_updated';
 
     public function category(): string
     {
         return match ($this) {
             self::NewMessage, self::NewGroupMessage => 'message',
-            self::NewAcademicNotice => 'notice',
+            self::NewAcademicNotice, self::RoutineUpdated => 'notice',
             self::AssignmentPublished, self::QuizAnnounced => 'assessment',
             self::DeadlineApproaching, self::DeadlineChanged => 'reminder',
             self::NewGroupInvitation => 'group',

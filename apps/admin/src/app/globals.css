@@ -1,43 +1,166 @@
-@import "tailwindcss";
-@import "@unichat/design-tokens/theme.css";
-
+@import 'tailwindcss';
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ==========================================================================
+   UniChat Admin & Faculty Console — Airy Floating Workspace Theme
+   (100% Unified with Student Web Design System)
+   ========================================================================== */
+
 :root {
-  color-scheme: light;
-  --uc-bg: #f6f8fb;
+  --uc-bg: #eef2f6;
+  --uc-bg-subtle: #e6ecf2;
   --uc-surface: #ffffff;
-  --uc-surface-subtle: #f1f5f9;
-  --uc-border: #e2e8f0;
-  --uc-text: #0f172a;
-  --uc-text-secondary: #475569;
-  --uc-text-muted: #64748b;
-  --uc-brand: #1d4ed8;
-  --uc-brand-hover: #1e40af;
-  --uc-brand-soft: #eff6ff;
+  --uc-surface-subtle: #f4f7fa;
+  --uc-surface-elevated: #ffffff;
+
+  --uc-text: #1b2128;
+  --uc-text-secondary: #5c6776;
+  --uc-text-muted: #8b96a6;
+
+  --uc-border: #e7ecf2;
+  --uc-border-strong: #d5dde7;
+
+  --uc-brand: #ef7e5a;
+  --uc-brand-hover: #e26c47;
+  --uc-brand-soft: rgba(239, 126, 90, 0.12);
+  --uc-brand-border: rgba(239, 126, 90, 0.28);
+
+  --uc-ink-solid: #20242a;
+  --uc-ink-solid-hover: #2d333c;
+  --uc-ink-solid-text: #ffffff;
+
+  --uc-sky: #3498db;
+  --uc-sky-soft: #e3f5fa;
+  --uc-sky-text: #0f7490;
+
+  --uc-success: #22c55e;
+  --uc-warning: #d97706;
+  --uc-danger: #e11d48;
+  --uc-info: #2563eb;
+
+  --uc-chat-rail: #ffffff;
+  --uc-chat-rail-hover: #f4f7fa;
+  --uc-chat-rail-active: #ef7e5a;
+  --uc-chat-in: #ffffff;
+  --uc-chat-out: #f4f7fa;
+  --uc-chat-out-text: #1b2128;
+
+  --uc-radius-sm: 8px;
+  --uc-radius-md: 12px;
+  --uc-radius-lg: 20px;
+  --uc-radius-xl: 24px;
+
+  --uc-shadow-xs: 0 1px 2px rgba(27, 33, 40, 0.04);
+  --uc-shadow-sm: 0 6px 24px -6px rgba(27, 33, 40, 0.06), 0 1px 3px rgba(27, 33, 40, 0.03);
+  --uc-shadow-md: 0 16px 40px -10px rgba(27, 33, 40, 0.10), 0 4px 12px rgba(27, 33, 40, 0.04);
+  --uc-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --font-sans: 'Inter', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .dark {
-  color-scheme: dark;
-  --uc-bg: #0b1120;
-  --uc-surface: #111827;
-  --uc-surface-subtle: #1e293b;
-  --uc-border: #263348;
-  --uc-text: #f8fafc;
-  --uc-text-secondary: #cbd5e1;
-  --uc-text-muted: #94a3b8;
-  --uc-brand: #3b82f6;
-  --uc-brand-hover: #2563eb;
-  --uc-brand-soft: #172554;
+  --uc-bg: #0c0f14;
+  --uc-bg-subtle: #11161e;
+  --uc-surface: #151a22;
+  --uc-surface-subtle: #1c232e;
+  --uc-surface-elevated: #202835;
+
+  --uc-text: #f0f3f8;
+  --uc-text-secondary: #a1adbd;
+  --uc-text-muted: #6f7c8f;
+
+  --uc-border: #232b38;
+  --uc-border-strong: #313c4e;
+
+  --uc-brand: #f28461;
+  --uc-brand-hover: #f69778;
+  --uc-brand-soft: rgba(242, 132, 97, 0.16);
+  --uc-brand-border: rgba(242, 132, 97, 0.34);
+
+  --uc-ink-solid: #f0f3f8;
+  --uc-ink-solid-hover: #ffffff;
+  --uc-ink-solid-text: #11151c;
+
+  --uc-sky: #5ab6f0;
+  --uc-sky-soft: rgba(56, 189, 248, 0.16);
+  --uc-sky-text: #7dd3fc;
+
+  --uc-success: #34d399;
+  --uc-warning: #fbbf24;
+  --uc-danger: #fb7185;
+  --uc-info: #60a5fa;
+
+  --uc-chat-rail: #151a22;
+  --uc-chat-rail-hover: #1c232e;
+  --uc-chat-rail-active: #ef7e5a;
+  --uc-chat-in: #151a22;
+  --uc-chat-out: #1d2531;
+  --uc-chat-out-text: #f0f3f8;
+
+  --uc-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --uc-shadow-sm: 0 8px 28px -8px rgba(0, 0, 0, 0.42);
+  --uc-shadow-md: 0 20px 48px -12px rgba(0, 0, 0, 0.55);
 }
 
 html,
 body {
   background-color: var(--uc-bg);
   color: var(--uc-text);
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans);
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
-.tabular-nums {
+.font-mono-meta {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--uc-border-strong) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--uc-border-strong);
+  border-radius: 999px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--uc-brand);
+  outline-offset: 2px;
+}
+
+@keyframes ucFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.uc-enter {
+  animation: ucFadeIn 180ms var(--uc-ease-out) both;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
 }

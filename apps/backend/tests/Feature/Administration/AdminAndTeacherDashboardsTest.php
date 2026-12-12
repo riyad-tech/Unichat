@@ -17,6 +17,8 @@ use Database\Seeders\CoreRbacSeeder;
 use Database\Seeders\Demo\DiuDemoSeeder;
 use Database\Seeders\GlobalSettingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -326,5 +328,99 @@ final class AdminAndTeacherDashboardsTest extends TestCase
         $this->withHeader('X-University-ID', $this->otherUniversity->id)
             ->getJson("/api/v1/teacher/courses/{$diuOffering->id}/students")
             ->assertNotFound();
+    }
+
+    public function test_student_can_list_submit_files_download_and_view_grades_for_enrolled_tasks(): void
+    {
+        Storage::fake('local');
+
+        $group = Group::query()
+            ->withoutGlobalScope('university')
+            ->where('university_id', $this->diu->id)
+            ->whereNotNull('course_offering_id')
+            ->firstOrFail();
+
+        $offering = CourseOffering::query()
+            ->withoutGlobalScope('university')
+            ->findOrFail($group->course_offering_id);
+
+        // Teacher creates one published task and one draft task (draft must remain hidden from students)
+        Sanctum::actingAs($this->teacher);
+        $publishedRes = $this->withHeader('X-University-ID', $this->diu->id)
+            ->postJson('/api/v1/teacher/tasks', [
+                'course_offering_id' => $offering->id,
+                'task_type' => 'lab_report',
+                'title' => 'Lab 4: Query Optimization Report',
+                'instructions' => 'Upload PDF report with EXPLAIN plans.',
+                'max_score' => 25,
+                'due_at' => now()->utc()->addDays(3)->toIso8601ZuluString(),
+                'status' => 'published',
+            ])
+            ->assertCreated();
+
+        $this->withHeader('X-University-ID', $this->diu->id)
+            ->postJson('/api/v1/teacher/tasks', [
+                'course_offering_id' => $offering->id,
+                'task_type' => 'quiz',
+                'title' => 'Draft Hidden Quiz',
+                'due_at' => now()->utc()->addDays(5)->toIso8601ZuluString(),
+                'status' => 'draft',
+            ])
+            ->assertCreated();
+
+        $taskId = (string) $publishedRes->json('data.id');
+
+        // Student sees only the published task as pending
+        Sanctum::actingAs($this->student);
+        $listRes = $this->withHeader('X-University-ID', $this->diu->id)
+            ->getJson('/api/v1/tasks')
+            ->assertOk();
+
+        $tasks = collect($listRes->json('data.tasks'));
+        $this->assertTrue($tasks->contains(fn ($t) => $t['id'] === $taskId && $t['student_status'] === 'pending'));
+        $this->assertFalse($tasks->contains(fn ($t) => $t['title'] === 'Draft Hidden Quiz'));
+
+        // Student submits with text + PDF file
+        $pdf = UploadedFile::fake()->create('lab4-report.pdf', 120, 'application/pdf');
+        $submitRes = $this->withHeader('X-University-ID', $this->diu->id)
+            ->post("/api/v1/tasks/{$taskId}/submit", [
+                'submission_text' => 'Attached my query optimization report.',
+                'files' => [$pdf],
+            ])
+            ->assertCreated();
+
+        $submissionId = (string) $submitRes->json('data.id');
+        $fileObjectId = (string) $submitRes->json('data.files.0.file_object_id');
+        $this->assertNotEmpty($fileObjectId);
+
+        // Student can download own submitted file
+        $this->withHeader('X-University-ID', $this->diu->id)
+            ->get("/api/v1/submissions/{$submissionId}/files/{$fileObjectId}")
+            ->assertOk();
+
+        // Teacher can download student's submitted file and grade it
+        Sanctum::actingAs($this->teacher);
+        $this->withHeader('X-University-ID', $this->diu->id)
+            ->get("/api/v1/submissions/{$submissionId}/files/{$fileObjectId}")
+            ->assertOk();
+
+        $this->withHeader('X-University-ID', $this->diu->id)
+            ->patchJson("/api/v1/teacher/submissions/{$submissionId}/grade", [
+                'score' => 23,
+                'feedback' => 'Excellent EXPLAIN analysis.',
+                'status' => 'graded',
+            ])
+            ->assertOk();
+
+        // Student sees updated graded status, score, and feedback on GET /api/v1/tasks
+        Sanctum::actingAs($this->student);
+        $afterRes = $this->withHeader('X-University-ID', $this->diu->id)
+            ->getJson('/api/v1/tasks')
+            ->assertOk();
+
+        $gradedTask = collect($afterRes->json('data.tasks'))->firstWhere('id', $taskId);
+        $this->assertSame('graded', $gradedTask['student_status']);
+        $this->assertSame('23.00', $gradedTask['latest_submission']['score']);
+        $this->assertSame('Excellent EXPLAIN analysis.', $gradedTask['latest_submission']['feedback']);
     }
 }

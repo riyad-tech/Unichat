@@ -9,6 +9,7 @@ import {
   ErrorBanner,
   LoadingRows,
   Modal,
+  PageHeader,
   Select,
   SuccessBanner,
   Textarea,
@@ -89,25 +90,23 @@ export default function SuperAdminReportsPage() {
   return (
     <PortalShell portal="super_admin">
       <div className="space-y-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">Platform Reports & Moderation</h1>
-            <p className="mt-0.5 text-xs text-[var(--uc-text-secondary)]">
-              Review escalated abuse reports across all universities with full audit logging.
-            </p>
-          </div>
-          <Select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="sm:w-48"
-          >
-            <option value="">All Statuses</option>
-            <option value="open">Open</option>
-            <option value="in_review">In Review</option>
-            <option value="resolved">Resolved</option>
-            <option value="dismissed">Dismissed</option>
-          </Select>
-        </div>
+        <PageHeader
+          title="Platform Reports & Moderation"
+          subtitle="Review escalated abuse reports across all universities with full audit logging."
+          actions={
+            <Select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="sm:w-44"
+            >
+              <option value="">All Statuses</option>
+              <option value="open">Open</option>
+              <option value="in_review">In Review</option>
+              <option value="resolved">Resolved</option>
+              <option value="dismissed">Dismissed</option>
+            </Select>
+          }
+        />
 
         {error ? <ErrorBanner message={error} onRetry={() => void load()} /> : null}
         {success ? <SuccessBanner message={success} /> : null}

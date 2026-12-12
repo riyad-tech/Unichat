@@ -10,6 +10,10 @@ import {
   type ReactNode,
 } from 'react';
 import { apiRequest, ApiClientError } from '@/lib/api/client';
+import {
+  sendAdminPresenceDisconnectBeacon,
+  sendAdminPresenceHeartbeat,
+} from '@/lib/presence';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -63,7 +67,12 @@ const THEME_KEY = 'unichat_admin_theme';
 const AdminAuthContext = createContext<AdminAuthContextValue | null>(null);
 
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
+  const [mounted, setMounted] = useState(false);
   const [theme, setTheme] = useState<ThemeMode>('light');
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<AdminUser | null>(null);
   const [memberships, setMemberships] = useState<AdminMembership[]>([]);
@@ -144,6 +153,44 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     }
   }, [applyTheme, fetchMe]);
 
+  // Multi-device real presence heartbeat for Teacher & Admin portals
+  useEffect(() => {
+    if (!token || !activeUniversityId || !user) return;
+    let active = true;
+
+    const ping = (status: 'online' | 'away') => {
+      if (!active) return;
+      void sendAdminPresenceHeartbeat(token, activeUniversityId, status).catch(() => {});
+    };
+
+    ping(document.hidden ? 'away' : 'online');
+    const intervalId = window.setInterval(() => {
+      if (navigator.onLine) {
+        ping(document.hidden ? 'away' : 'online');
+      }
+    }, 25_000);
+
+    const handleVisibility = () => {
+      if (navigator.onLine) ping(document.hidden ? 'away' : 'online');
+    };
+    const handleOnline = () => ping(document.hidden ? 'away' : 'online');
+    const handleUnload = () => sendAdminPresenceDisconnectBeacon(token, activeUniversityId);
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('pagehide', handleUnload);
+    window.addEventListener('beforeunload', handleUnload);
+
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('pagehide', handleUnload);
+      window.removeEventListener('beforeunload', handleUnload);
+    };
+  }, [token, activeUniversityId, user]);
+
   const loginWithToken = useCallback(
     async (newToken: string) => {
       if (typeof window !== 'undefined') {
@@ -161,6 +208,9 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   }, [token, fetchMe]);
 
   const signOut = useCallback(async () => {
+    if (token && activeUniversityId) {
+      sendAdminPresenceDisconnectBeacon(token, activeUniversityId);
+    }
     if (token) {
       try {
         await apiRequest('/auth/logout', { method: 'POST', token });
@@ -176,7 +226,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     setMemberships([]);
     setActiveUniversityIdState(null);
-  }, [token]);
+  }, [token, activeUniversityId]);
 
   const activeMembership = useMemo(
     () => memberships.find((m) => m.university_id === activeUniversityId) ?? null,
@@ -240,7 +290,11 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     ],
   );
 
-  return <AdminAuthContext.Provider value={value}>{children}</AdminAuthContext.Provider>;
+  return (
+    <AdminAuthContext.Provider value={value}>
+      {mounted ? children : null}
+    </AdminAuthContext.Provider>
+  );
 }
 
 export function useAdminAuth(): AdminAuthContextValue {

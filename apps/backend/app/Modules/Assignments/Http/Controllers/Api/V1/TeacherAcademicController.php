@@ -10,14 +10,21 @@ use App\Modules\Academic\Models\CourseOffering;
 use App\Modules\Administration\Models\AuditLog;
 use App\Modules\Assignments\Models\AcademicTask;
 use App\Modules\Assignments\Models\TaskSubmission;
+use App\Modules\Assignments\Models\TaskSubmissionFile;
 use App\Modules\Calendar\Models\AcademicCalendarEvent;
+use App\Modules\Files\Models\FileObject;
 use App\Shared\Context\UniversityContext;
 use App\Shared\Http\Responses\ApiResponse;
+use App\Shared\Support\SafeFilename;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class TeacherAcademicController extends Controller
 {
@@ -270,12 +277,14 @@ final class TeacherAcademicController extends Controller
         }
 
         $validated = $request->validate([
+            'task_type' => ['sometimes', 'string', Rule::in(self::TASK_TYPES)],
             'title' => ['sometimes', 'string', 'min:3', 'max:240'],
             'instructions' => ['nullable', 'string', 'max:10000'],
             'max_score' => ['nullable', 'numeric', 'min:0', 'max:1000'],
             'weight_percentage' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'due_at' => ['sometimes', 'date'],
             'late_submission_allowed' => ['sometimes', 'boolean'],
+            'late_cutoff_at' => ['nullable', 'date'],
             'status' => ['sometimes', 'string', 'in:draft,published,closed'],
         ]);
 
@@ -284,6 +293,12 @@ final class TeacherAcademicController extends Controller
 
             if (isset($validated['due_at'])) {
                 $validated['due_at'] = Carbon::parse((string) $validated['due_at'])->utc();
+            }
+
+            if (array_key_exists('late_cutoff_at', $validated)) {
+                $validated['late_cutoff_at'] = $validated['late_cutoff_at'] !== null
+                    ? Carbon::parse((string) $validated['late_cutoff_at'])->utc()
+                    : null;
             }
 
             if (($validated['status'] ?? null) === 'published' && $task->published_at === null) {
@@ -295,6 +310,12 @@ final class TeacherAcademicController extends Controller
 
             if ($fresh !== null && $fresh->status === 'published') {
                 $this->syncTaskToCalendar($fresh);
+            } elseif ($fresh !== null && $fresh->status === 'draft') {
+                AcademicCalendarEvent::query()
+                    ->where('university_id', $fresh->university_id)
+                    ->where('source_type', 'academic_task')
+                    ->where('source_id', $fresh->id)
+                    ->delete();
             }
 
             AuditLog::create([
@@ -423,6 +444,13 @@ final class TeacherAcademicController extends Controller
                     'student_id' => $sub->student?->studentProfile?->student_id,
                     'batch_code' => $sub->student?->studentProfile?->batch_code,
                 ],
+                'files' => $sub->files->map(static fn ($f): array => [
+                    'id' => $f->id,
+                    'file_object_id' => $f->file_object_id,
+                    'original_name' => $f->fileObject?->original_name,
+                    'mime_type' => $f->fileObject?->mime_type,
+                    'size_bytes' => $f->fileObject?->size_bytes,
+                ])->values()->all(),
             ])
             ->values();
 
@@ -497,6 +525,155 @@ final class TeacherAcademicController extends Controller
         return ApiResponse::success($updated, 'Submission graded successfully.');
     }
 
+    public function studentTasks(Request $request, UniversityContext $context): JsonResponse
+    {
+        $membership = $context->membership();
+        if ($membership === null) {
+            return ApiResponse::error('FORBIDDEN', 'An approved university membership is required.', 403);
+        }
+
+        $universityId = $context->requireUniversityId();
+
+        $enrolledOfferingIds = CourseEnrollment::query()
+            ->where('university_id', $universityId)
+            ->where('membership_id', $membership->id)
+            ->where('status', 'enrolled')
+            ->pluck('course_offering_id')
+            ->unique()
+            ->values()
+            ->all();
+
+        if ($enrolledOfferingIds === []) {
+            return ApiResponse::success([
+                'summary' => [
+                    'total' => 0,
+                    'pending' => 0,
+                    'submitted' => 0,
+                    'graded' => 0,
+                    'overdue' => 0,
+                ],
+                'tasks' => [],
+            ], 'Student academic tasks retrieved successfully.');
+        }
+
+        $query = AcademicTask::query()
+            ->with([
+                'courseOffering.course:id,code,title',
+                'courseOffering.leadTeacher.user:id,name',
+                'submissions' => static function ($q) use ($universityId, $membership): void {
+                    $q->where('university_id', $universityId)
+                        ->where('student_membership_id', $membership->id)
+                        ->with([
+                            'grader.user:id,name',
+                            'files.fileObject:id,original_name,mime_type,size_bytes',
+                        ])
+                        ->orderByDesc('attempt_number');
+                },
+            ])
+            ->where('university_id', $universityId)
+            ->whereIn('course_offering_id', $enrolledOfferingIds)
+            ->whereIn('status', ['published', 'closed'])
+            ->orderBy('due_at');
+
+        if ($request->filled('task_type')) {
+            $query->where('task_type', (string) $request->input('task_type'));
+        }
+
+        if ($request->filled('course_offering_id')) {
+            $query->where('course_offering_id', (string) $request->input('course_offering_id'));
+        }
+
+        $nowUtc = now()->utc();
+        $tasks = $query->get();
+
+        $pending = 0;
+        $submitted = 0;
+        $graded = 0;
+        $overdue = 0;
+
+        $mapped = $tasks->map(static function (AcademicTask $task) use ($nowUtc, &$pending, &$submitted, &$graded, &$overdue): array {
+            $studentSubs = $task->submissions->map(static fn (TaskSubmission $sub): array => [
+                'id' => $sub->id,
+                'attempt_number' => $sub->attempt_number,
+                'submission_text' => $sub->submission_text,
+                'status' => $sub->status,
+                'is_late' => (bool) $sub->is_late,
+                'submitted_at' => $sub->submitted_at?->utc()->toIso8601ZuluString(),
+                'score' => $sub->score !== null ? (string) $sub->score : null,
+                'feedback' => $sub->feedback,
+                'graded_at' => $sub->graded_at?->utc()->toIso8601ZuluString(),
+                'graded_by' => $sub->grader?->user?->name,
+                'files' => $sub->files->map(static fn ($f): array => [
+                    'id' => $f->id,
+                    'file_object_id' => $f->file_object_id,
+                    'original_name' => $f->fileObject?->original_name,
+                    'mime_type' => $f->fileObject?->mime_type,
+                    'size_bytes' => $f->fileObject?->size_bytes,
+                ])->values()->all(),
+            ])->values()->all();
+
+            $latest = $studentSubs[0] ?? null;
+            $isPastDue = $task->due_at !== null && $nowUtc->greaterThan($task->due_at);
+            $isPastCutoff = $task->late_cutoff_at !== null && $nowUtc->greaterThan($task->late_cutoff_at);
+            $canSubmit = $task->status === 'published'
+                && (! $isPastDue || ($task->late_submission_allowed && ! $isPastCutoff));
+
+            $studentStatus = 'pending';
+            if ($latest !== null) {
+                if (in_array($latest['status'], ['graded', 'returned'], true)) {
+                    $studentStatus = 'graded';
+                    $graded++;
+                } else {
+                    $studentStatus = 'submitted';
+                    $submitted++;
+                }
+            } else {
+                $pending++;
+                if ($isPastDue) {
+                    $overdue++;
+                }
+            }
+
+            return [
+                'id' => $task->id,
+                'course_offering_id' => $task->course_offering_id,
+                'task_type' => $task->task_type,
+                'title' => $task->title,
+                'instructions' => $task->instructions,
+                'max_score' => $task->max_score !== null ? (string) $task->max_score : null,
+                'weight_percentage' => $task->weight_percentage !== null ? (string) $task->weight_percentage : null,
+                'published_at' => $task->published_at?->utc()->toIso8601ZuluString(),
+                'due_at' => $task->due_at?->utc()->toIso8601ZuluString(),
+                'late_submission_allowed' => (bool) $task->late_submission_allowed,
+                'late_cutoff_at' => $task->late_cutoff_at?->utc()->toIso8601ZuluString(),
+                'status' => $task->status,
+                'student_status' => $studentStatus,
+                'is_overdue' => $latest === null && $isPastDue,
+                'can_submit' => $canSubmit,
+                'course_offering' => [
+                    'id' => $task->courseOffering?->id,
+                    'section_code' => $task->courseOffering?->section_code,
+                    'course' => $task->courseOffering?->course?->only(['id', 'code', 'title']),
+                    'teacher_name' => $task->courseOffering?->leadTeacher?->user?->name,
+                ],
+                'latest_submission' => $latest,
+                'attempts_count' => count($studentSubs),
+                'submissions' => $studentSubs,
+            ];
+        })->values()->all();
+
+        return ApiResponse::success([
+            'summary' => [
+                'total' => count($mapped),
+                'pending' => $pending,
+                'submitted' => $submitted,
+                'graded' => $graded,
+                'overdue' => $overdue,
+            ],
+            'tasks' => $mapped,
+        ], 'Student academic tasks retrieved successfully.');
+    }
+
     public function submitTask(Request $request, string $taskId, UniversityContext $context): JsonResponse
     {
         $membership = $context->membership();
@@ -526,7 +703,13 @@ final class TeacherAcademicController extends Controller
         }
 
         $validated = $request->validate([
-            'submission_text' => ['required', 'string', 'min:1', 'max:20000'],
+            'submission_text' => ['nullable', 'required_without:files', 'string', 'min:1', 'max:20000'],
+            'files' => ['nullable', 'required_without:submission_text', 'array', 'max:5'],
+            'files.*' => [
+                'file',
+                'max:25600',
+                'mimes:jpg,jpeg,png,webp,pdf,doc,docx,ppt,pptx,xls,xlsx,txt,csv,zip',
+            ],
         ]);
 
         $nowUtc = now()->utc();
@@ -535,24 +718,139 @@ final class TeacherAcademicController extends Controller
             return ApiResponse::error('SUBMISSION_CLOSED', 'The deadline for this task has passed and late submissions are not allowed.', 422);
         }
 
-        $nextAttempt = ((int) TaskSubmission::query()
-            ->where('university_id', $universityId)
-            ->where('academic_task_id', $task->id)
-            ->where('student_membership_id', $membership->id)
-            ->max('attempt_number')) + 1;
+        if ($isLate && $task->late_cutoff_at !== null && $nowUtc->greaterThan($task->late_cutoff_at)) {
+            return ApiResponse::error('SUBMISSION_CLOSED', 'The late submission cutoff time has passed.', 422);
+        }
 
-        $submission = TaskSubmission::create([
-            'university_id' => $universityId,
-            'academic_task_id' => $task->id,
-            'student_membership_id' => $membership->id,
-            'attempt_number' => $nextAttempt,
-            'submission_text' => (string) $validated['submission_text'],
-            'status' => $isLate ? 'late' : 'submitted',
-            'submitted_at' => $nowUtc,
-            'is_late' => $isLate,
-        ]);
+        /** @var list<UploadedFile> $uploadedFiles */
+        $uploadedFiles = $request->file('files', []);
+        if (! is_array($uploadedFiles)) {
+            $uploadedFiles = $uploadedFiles !== null ? [$uploadedFiles] : [];
+        }
+
+        $submission = DB::transaction(function () use ($universityId, $task, $membership, $validated, $isLate, $nowUtc, $uploadedFiles, $request): TaskSubmission {
+            $nextAttempt = ((int) TaskSubmission::query()
+                ->where('university_id', $universityId)
+                ->where('academic_task_id', $task->id)
+                ->where('student_membership_id', $membership->id)
+                ->max('attempt_number')) + 1;
+
+            $submission = TaskSubmission::create([
+                'university_id' => $universityId,
+                'academic_task_id' => $task->id,
+                'student_membership_id' => $membership->id,
+                'attempt_number' => $nextAttempt,
+                'submission_text' => isset($validated['submission_text']) ? trim((string) $validated['submission_text']) : null,
+                'status' => $isLate ? 'late' : 'submitted',
+                'submitted_at' => $nowUtc,
+                'is_late' => $isLate,
+            ]);
+
+            $disk = (string) config('unichat.auth.verification_disk', 'local');
+            foreach ($uploadedFiles as $idx => $file) {
+                $ext = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'bin');
+                $storageKey = "universities/{$universityId}/submissions/{$submission->id}/".Str::ulid().".{$ext}";
+                $contents = $file->get();
+                Storage::disk($disk)->put($storageKey, $contents, ['visibility' => 'private']);
+
+                $fileObject = FileObject::create([
+                    'university_id' => $universityId,
+                    'uploaded_by_user_id' => (string) $request->user()?->id,
+                    'disk' => $disk,
+                    'storage_key' => $storageKey,
+                    'original_name' => basename($file->getClientOriginalName()),
+                    'mime_type' => (string) ($file->getMimeType() ?: 'application/octet-stream'),
+                    'size_bytes' => (int) $file->getSize(),
+                    'checksum_sha256' => hash('sha256', $contents),
+                    'visibility' => 'private',
+                    'scan_status' => 'clean',
+                ]);
+
+                TaskSubmissionFile::create([
+                    'university_id' => $universityId,
+                    'task_submission_id' => $submission->id,
+                    'file_object_id' => $fileObject->id,
+                    'sort_order' => $idx,
+                ]);
+            }
+
+            AuditLog::create([
+                'university_id' => $universityId,
+                'actor_user_id' => $request->user()?->id,
+                'actor_membership_id' => $membership->id,
+                'action' => 'task_submission.submitted',
+                'auditable_type' => TaskSubmission::class,
+                'auditable_id' => $submission->id,
+                'after_json' => [
+                    'academic_task_id' => $task->id,
+                    'attempt_number' => $submission->attempt_number,
+                    'is_late' => $isLate,
+                    'files_count' => count($uploadedFiles),
+                ],
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'created_at' => $nowUtc,
+            ]);
+
+            return $submission->load(['files.fileObject:id,original_name,mime_type,size_bytes']);
+        });
 
         return ApiResponse::created($submission, 'Task submitted successfully.');
+    }
+
+    public function downloadSubmissionFile(
+        Request $request,
+        string $submissionId,
+        string $fileObjectId,
+        UniversityContext $context,
+    ): StreamedResponse|JsonResponse {
+        $universityId = $context->requireUniversityId();
+        $submission = TaskSubmission::query()
+            ->with('task.courseOffering')
+            ->where('university_id', $universityId)
+            ->find($submissionId);
+
+        if ($submission === null) {
+            return ApiResponse::error('RESOURCE_NOT_FOUND', 'Submission not found.', 404);
+        }
+
+        $membershipId = $context->membershipId();
+        $isOwnerStudent = $membershipId !== null && $submission->student_membership_id === $membershipId;
+        $isAuthorizedStaff = (bool) $request->user()?->is_super_admin
+            || $context->hasPermission('academic.manage')
+            || ($membershipId !== null && (
+                $submission->task?->created_by_membership_id === $membershipId
+                || $submission->task?->courseOffering?->lead_teacher_membership_id === $membershipId
+            ));
+
+        if (! $isOwnerStudent && ! $isAuthorizedStaff) {
+            return ApiResponse::error('FORBIDDEN', 'You are not authorized to download this submission file.', 403);
+        }
+
+        $linked = TaskSubmissionFile::query()
+            ->where('university_id', $universityId)
+            ->where('task_submission_id', $submission->id)
+            ->where('file_object_id', $fileObjectId)
+            ->exists();
+
+        if (! $linked) {
+            return ApiResponse::error('RESOURCE_NOT_FOUND', 'Submission file not found.', 404);
+        }
+
+        $file = FileObject::query()->where('university_id', $universityId)->find($fileObjectId);
+        if ($file === null || ! Storage::disk($file->disk)->exists($file->storage_key)) {
+            return ApiResponse::error('RESOURCE_NOT_FOUND', 'Stored file not found.', 404);
+        }
+
+        return Storage::disk($file->disk)->download(
+            $file->storage_key,
+            SafeFilename::sanitize($file->original_name, 'submission-file'),
+            [
+                'Content-Type' => $file->mime_type,
+                'Cache-Control' => 'private, no-store, max-age=0',
+                'X-Content-Type-Options' => 'nosniff',
+            ],
+        );
     }
 
     private function canActAsTeacher(Request $request, UniversityContext $context): bool

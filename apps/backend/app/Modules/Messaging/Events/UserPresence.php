@@ -20,6 +20,8 @@ final class UserPresence implements ShouldBroadcastNow
         public readonly string $userName,
         public readonly string $status,
         public readonly string $lastSeenAtUtc,
+        public readonly bool $isOnline = false,
+        public readonly int $activeConnections = 0,
     ) {}
 
     /** @return list<PrivateChannel> */
@@ -44,6 +46,8 @@ final class UserPresence implements ShouldBroadcastNow
             'user_id' => $this->userId,
             'user_name' => $this->userName,
             'status' => $this->status,
+            'is_online' => $this->isOnline,
+            'active_connections' => $this->activeConnections,
             'last_seen_at' => $this->lastSeenAtUtc,
         ];
     }

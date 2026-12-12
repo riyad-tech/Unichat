@@ -10,6 +10,7 @@ import {
   ConfirmDialog,
   ErrorBanner,
   LoadingRows,
+  PageHeader,
   Select,
   SuccessBanner,
   Textarea,
@@ -126,24 +127,22 @@ export default function UniversityAdminVerificationsPage() {
   return (
     <PortalShell portal="university_admin">
       <div className="space-y-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">Verification Requests Queue</h1>
-            <p className="mt-0.5 text-xs text-[var(--uc-text-secondary)]">
-              Review university student IDs, teacher employee IDs, and private uploaded ID cards.
-            </p>
-          </div>
-          <Select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="sm:w-48"
-          >
-            <option value="pending">Pending</option>
-            <option value="approved">Approved</option>
-            <option value="rejected">Rejected</option>
-            <option value="">All</option>
-          </Select>
-        </div>
+        <PageHeader
+          title="Verification Requests Queue"
+          subtitle="Review university student IDs, teacher employee IDs, and private uploaded ID cards."
+          actions={
+            <Select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="sm:w-44"
+            >
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+              <option value="">All</option>
+            </Select>
+          }
+        />
 
         {error ? <ErrorBanner message={error} onRetry={() => void load()} /> : null}
         {success ? <SuccessBanner message={success} /> : null}

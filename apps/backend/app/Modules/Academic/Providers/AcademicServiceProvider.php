@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modules\Academic\Providers;
 
+use App\Modules\Academic\Models\AcademicRoutine;
 use App\Modules\Academic\Models\AcademicSection;
 use App\Modules\Academic\Models\AcademicYear;
 use App\Modules\Academic\Models\Course;
 use App\Modules\Academic\Models\CourseEnrollment;
 use App\Modules\Academic\Models\CourseOffering;
+use App\Modules\Academic\Models\RoutineEntry;
 use App\Modules\Academic\Models\Semester;
 use App\Modules\Academic\Policies\AcademicManagementPolicy;
 use App\Shared\Providers\ModuleServiceProvider;
@@ -26,6 +28,8 @@ final class AcademicServiceProvider extends ModuleServiceProvider
         Gate::policy(Course::class, AcademicManagementPolicy::class);
         Gate::policy(CourseOffering::class, AcademicManagementPolicy::class);
         Gate::policy(CourseEnrollment::class, AcademicManagementPolicy::class);
+        Gate::policy(AcademicRoutine::class, AcademicManagementPolicy::class);
+        Gate::policy(RoutineEntry::class, AcademicManagementPolicy::class);
     }
 
     protected function moduleName(): string

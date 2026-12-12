@@ -1,0 +1,260 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" fill="none">
+  <defs>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#1B2128" flood-opacity="0.06"/>
+    </filter>
+    <filter id="coralGlow" x="-10%" y="-20%" width="120%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#EF7E5A" flood-opacity="0.35"/>
+    </filter>
+    <linearGradient id="img1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE4D6"/>
+      <stop offset="100%" stop-color="#F7B298"/>
+    </linearGradient>
+    <linearGradient id="img2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#DDF3F8"/>
+      <stop offset="100%" stop-color="#98D2E8"/>
+    </linearGradient>
+    <linearGradient id="img3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E8E5FA"/>
+      <stop offset="100%" stop-color="#C2BAF0"/>
+    </linearGradient>
+    <linearGradient id="img4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E3F5E8"/>
+      <stop offset="100%" stop-color="#A4DCBA"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft Cool-Mist Canvas -->
+  <rect width="1200" height="720" rx="28" fill="#EEF2F6"/>
+
+  <!-- COLUMN 1: Slim Floating White Icon Rail -->
+  <rect x="18" y="18" width="64" height="684" rx="24" fill="#FFFFFF" filter="url(#cardShadow)"/>
+  <!-- Brand Circle -->
+  <circle cx="50" cy="56" r="19" fill="#20242A"/>
+  <path d="M41 51c0-3.3 2.7-6 6-6h6c3.3 0 6 2.7 6 6v5c0 3.3-2.7 6-6 6h-3l-5 4v-4h-1c-1.7 0-3-1.3-3-3v-8z" fill="#FFFFFF"/>
+  <circle cx="47" cy="54" r="1.5" fill="#20242A"/>
+  <circle cx="53" cy="54" r="1.5" fill="#20242A"/>
+
+  <!-- Nav Icons -->
+  <circle cx="50" cy="220" r="17" fill="#F4F7FA"/>
+  <rect x="44" y="214" width="12" height="12" rx="3" stroke="#8B96A6" stroke-width="1.8"/>
+
+  <circle cx="50" cy="272" r="17" fill="#F4F7FA"/>
+  <circle cx="50" cy="272" r="6" stroke="#8B96A6" stroke-width="1.8"/>
+
+  <!-- Active Chats Icon -->
+  <rect x="18" y="314" width="3.5" height="20" rx="2" fill="#20242A"/>
+  <circle cx="50" cy="324" r="19" fill="#20242A"/>
+  <path d="M43 320h14v8h-9l-3 2.5V328h-2z" fill="#FFFFFF"/>
+
+  <circle cx="50" cy="376" r="17" fill="#F4F7FA"/>
+  <path d="M44 373h12M44 379h8" stroke="#8B96A6" stroke-width="1.8" stroke-linecap="round"/>
+
+  <circle cx="50" cy="428" r="17" fill="#F4F7FA"/>
+  <rect x="44" y="422" width="12" height="12" rx="2.5" stroke="#8B96A6" stroke-width="1.8"/>
+
+  <!-- Bottom Rail Utilities -->
+  <circle cx="50" cy="612" r="15" fill="#F4F7FA"/>
+  <circle cx="50" cy="612" r="4.5" stroke="#8B96A6" stroke-width="1.6"/>
+  <circle cx="57" cy="605" r="3.5" fill="#EF7E5A"/>
+  <circle cx="50" cy="662" r="18" fill="#FFE8DF"/>
+  <text x="50" y="666" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#C85A36">TA</text>
+
+  <!-- COLUMN 2: Pure-White Categorized Chats Sidebar -->
+  <rect x="96" y="18" width="276" height="684" rx="24" fill="#FFFFFF" filter="url(#cardShadow)"/>
+  <text x="118" y="56" font-family="Inter, -apple-system, sans-serif" font-size="18" font-weight="600" fill="#1B2128">Chats</text>
+  <rect x="176" y="41" width="24" height="19" rx="9.5" fill="#EF7E5A" fill-opacity="0.14"/>
+  <text x="188" y="54" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#EF7E5A">3</text>
+  <circle cx="342" cy="50" r="16" fill="#F4F7FA"/>
+  <path d="M338 54l8-8m0 0h-6m6 0v6" stroke="#5C6776" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Search Pill -->
+  <rect x="116" y="76" width="236" height="38" rx="15" fill="#F4F7FA"/>
+  <circle cx="134" cy="95" r="5" stroke="#8B96A6" stroke-width="1.6"/>
+  <text x="148" y="99" font-family="Inter, -apple-system, sans-serif" font-size="12.5" fill="#8B96A6">Search conversations...</text>
+
+  <!-- CATEGORIES -->
+  <text x="118" y="140" font-family="Inter, -apple-system, sans-serif" font-size="10" font-weight="600" letter-spacing="0.8" fill="#8B96A6">CATEGORIES</text>
+  <circle cx="344" cy="136" r="9" fill="#F4F7FA"/>
+  <text x="344" y="140" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#8B96A6">+</text>
+
+  <!-- Cat 1: Important -->
+  <rect x="118" y="156" width="22" height="22" rx="7" fill="#5C6776"/>
+  <text x="129" y="171" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#FFFFFF">I</text>
+  <text x="150" y="171" font-family="Inter, -apple-system, sans-serif" font-size="12.5" font-weight="500" fill="#5C6776">Important</text>
+  <rect x="318" y="158" width="24" height="18" rx="9" fill="#F4F7FA"/>
+  <text x="330" y="170" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="600" fill="#5C6776">2</text>
+
+  <!-- Cat 2: Teachers (Expanded) -->
+  <rect x="118" y="192" width="22" height="22" rx="7" fill="#20242A"/>
+  <text x="129" y="207" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#FFFFFF">T</text>
+  <text x="150" y="207" font-family="Inter, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#1B2128">Teachers</text>
+  <rect x="318" y="194" width="24" height="18" rx="9" fill="#20242A"/>
+  <text x="330" y="206" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="600" fill="#FFFFFF">3</text>
+
+  <!-- Active Coral Conversation Pill -->
+  <rect x="112" y="226" width="244" height="52" rx="26" fill="#EF7E5A" filter="url(#coralGlow)"/>
+  <circle cx="139" cy="252" r="18" fill="#FFE8DF" stroke="#FFFFFF" stroke-width="2"/>
+  <text x="139" y="256" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#C85A36">FR</text>
+  <text x="166" y="247" font-family="Inter, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF">Dr. Farhana Rahman</text>
+  <circle cx="294" cy="243" r="3.5" fill="#86EFAC"/>
+  <text x="166" y="264" font-family="Inter, -apple-system, sans-serif" font-size="11" fill="#FFFFFF" fill-opacity="0.88">Yes, submit PDF before 11 PM</text>
+  <rect x="322" y="242" width="22" height="20" rx="10" fill="#FFFFFF" fill-opacity="0.26"/>
+  <text x="333" y="255" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#FFFFFF">2</text>
+
+  <!-- Inactive Row 2 -->
+  <circle cx="139" cy="306" r="17" fill="#E3F2FD"/>
+  <text x="139" y="310" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1D6FA5">MH</text>
+  <text x="166" y="302" font-family="Inter, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#1B2128">Prof. Mahmudul Hasan</text>
+  <circle cx="305" cy="298" r="3" fill="#22C55E"/>
+  <text x="166" y="318" font-family="Inter, -apple-system, sans-serif" font-size="11" fill="#8B96A6">Lab 4 rubric uploaded in notices</text>
+
+  <!-- Cat 3: Academic Groups -->
+  <rect x="118" y="346" width="22" height="22" rx="7" fill="#5C6776"/>
+  <text x="129" y="361" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#FFFFFF">G</text>
+  <text x="150" y="361" font-family="Inter, -apple-system, sans-serif" font-size="12.5" font-weight="500" fill="#5C6776">Academic Groups</text>
+  <rect x="318" y="348" width="24" height="18" rx="9" fill="#F4F7FA"/>
+  <text x="330" y="360" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="600" fill="#5C6776">4</text>
+
+  <!-- Divider + ALL CHATS -->
+  <line x1="116" y1="388" x2="352" y2="388" stroke="#E7ECF2" stroke-width="1"/>
+  <text x="118" y="412" font-family="Inter, -apple-system, sans-serif" font-size="10" font-weight="600" letter-spacing="0.8" fill="#8B96A6">ALL CHATS</text>
+
+  <!-- All Chats Rows -->
+  <circle cx="139" cy="448" r="17" fill="#E8F5E9"/>
+  <text x="139" y="452" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#2E7D32">CS</text>
+  <text x="166" y="444" font-family="Inter, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#1B2128">CSE311 — Section 61_A</text>
+  <text x="166" y="460" font-family="Inter, -apple-system, sans-serif" font-size="11" fill="#8B96A6">Midterm room moved to AB4-502</text>
+  <rect x="322" y="440" width="22" height="20" rx="10" fill="#20242A"/>
+  <text x="333" y="453" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="600" fill="#FFFFFF">5</text>
+
+  <circle cx="139" cy="506" r="17" fill="#F3E8FF"/>
+  <text x="139" y="510" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#6B3FA0">NJ</text>
+  <text x="166" y="502" font-family="Inter, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#1B2128">Nusrat Jahan</text>
+  <circle cx="250" cy="498" r="3" fill="#22C55E"/>
+  <text x="166" y="518" font-family="Inter, -apple-system, sans-serif" font-size="11" fill="#8B96A6">Thanks for sharing the ER notes!</text>
+
+  <circle cx="139" cy="564" r="17" fill="#FEF3C7"/>
+  <text x="139" y="568" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#A16207">SE</text>
+  <text x="166" y="560" font-family="Inter, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#1B2128">CSE411 — Software Eng</text>
+  <text x="166" y="576" font-family="Inter, -apple-system, sans-serif" font-size="11" fill="#8B96A6">Sprint demo schedule updated</text>
+
+  <!-- COLUMN 3: Floating Header + Pure-White Editorial Message Card -->
+  <!-- Floating Header -->
+  <circle cx="424" cy="58" r="26" fill="#FFE8DF" stroke="#FFFFFF" stroke-width="3"/>
+  <text x="424" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" font-weight="600" fill="#C85A36">FR</text>
+  <circle cx="444" cy="76" r="6" fill="#22C55E" stroke="#EEF2F6" stroke-width="2.5"/>
+  <text x="464" y="54" font-family="Inter, -apple-system, sans-serif" font-size="18" font-weight="600" fill="#1B2128">Dr. Farhana Rahman</text>
+  <text x="464" y="74" font-family="Inter, -apple-system, sans-serif" font-size="12" font-weight="500" fill="#16A34A">Faculty · CSE · Active now</text>
+
+  <!-- Circular White Header Buttons -->
+  <circle cx="770" cy="58" r="17" fill="#FFFFFF" filter="url(#cardShadow)"/>
+  <circle cx="770" cy="57" r="5" stroke="#5C6776" stroke-width="1.6"/>
+  <circle cx="812" cy="58" r="17" fill="#FFFFFF" filter="url(#cardShadow)"/>
+  <path d="M812 52v12M808 56h8" stroke="#EF7E5A" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="854" cy="58" r="17" fill="#20242A"/>
+  <rect x="847" y="52" width="14" height="11" rx="2" stroke="#FFFFFF" stroke-width="1.6"/>
+
+  <!-- White Editorial Thread Card -->
+  <rect x="386" y="102" width="496" height="600" rx="24" fill="#FFFFFF" filter="url(#cardShadow)"/>
+
+  <!-- Message 1 (Student) -->
+  <rect x="406" y="122" width="456" height="94" rx="18" fill="#F4F7FA"/>
+  <circle cx="432" cy="148" r="15" fill="#E3F2FD"/>
+  <text x="432" y="152" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#1D6FA5">TA</text>
+  <text x="458" y="145" font-family="Inter, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#1B2128">Tanvir Ahmed</text>
+  <text x="546" y="145" font-family="ui-monospace, monospace" font-size="10.5" fill="#8B96A6">5:34 PM ✓✓</text>
+  <text x="458" y="167" font-family="Inter, -apple-system, sans-serif" font-size="12.5" fill="#5C6776">Assalamu Alaikum Ma'am, should we include the B+ Tree EXPLAIN</text>
+  <text x="458" y="186" font-family="Inter, -apple-system, sans-serif" font-size="12.5" fill="#5C6776">output screenshots inside the Lab 4 PDF submission?</text>
+
+  <!-- Date Divider -->
+  <line x1="410" y1="242" x2="584" y2="242" stroke="#E7ECF2" stroke-width="1"/>
+  <text x="634" y="246" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="10.5" font-weight="500" fill="#8B96A6">Today · Asia/Dhaka</text>
+  <line x1="684" y1="242" x2="858" y2="242" stroke="#E7ECF2" stroke-width="1"/>
+
+  <!-- Message 2 (Teacher) -->
+  <circle cx="432" cy="284" r="15" fill="#FFE8DF"/>
+  <text x="432" y="288" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#C85A36">FR</text>
+  <text x="458" y="281" font-family="Inter, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#1B2128">Dr. Farhana Rahman</text>
+  <text x="594" y="281" font-family="ui-monospace, monospace" font-size="10.5" fill="#8B96A6">5:39 PM</text>
+  <text x="458" y="302" font-family="Inter, -apple-system, sans-serif" font-size="12.5" fill="#5C6776">Wa Alaikum Assalam! Yes, include both before &amp; after index plans.</text>
+  <text x="458" y="321" font-family="Inter, -apple-system, sans-serif" font-size="12.5" fill="#5C6776">Upload it under Assignments &amp; Quizzes before 11:00 PM tonight.</text>
+
+  <!-- Reactions Row -->
+  <rect x="458" y="334" width="46" height="22" rx="11" fill="#EF7E5A" fill-opacity="0.12" stroke="#EF7E5A" stroke-opacity="0.3"/>
+  <text x="481" y="349" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#EF7E5A">👍 3</text>
+  <rect x="512" y="334" width="46" height="22" rx="11" fill="#FFFFFF" stroke="#E7ECF2"/>
+  <text x="535" y="349" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="500" fill="#5C6776">✅ 2</text>
+
+  <!-- Indented Threaded Reply (Sky Blue) -->
+  <rect x="444" y="374" width="418" height="82" rx="16" fill="#F4F7FA" fill-opacity="0.8"/>
+  <circle cx="468" cy="398" r="12" fill="#E3F2FD"/>
+  <text x="468" y="402" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#1D6FA5">TA</text>
+  <text x="488" y="396" font-family="Inter, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#3498DB">Reply from Tanvir Ahmed</text>
+  <text x="642" y="396" font-family="ui-monospace, monospace" font-size="10" fill="#8B96A6">5:42 PM</text>
+  <rect x="488" y="404" width="210" height="20" rx="6" fill="#E3F5FA"/>
+  <text x="496" y="418" font-family="Inter, -apple-system, sans-serif" font-size="10.5" fill="#0F7490">↩ Upload it under Assignments &amp; Quizzes...</text>
+  <text x="488" y="442" font-family="Inter, -apple-system, sans-serif" font-size="12.5" fill="#5C6776">Got it Ma'am — submitting the PDF right now!</text>
+
+  <!-- Attachment Chip inside thread -->
+  <rect x="458" y="476" width="248" height="44" rx="14" fill="#FFFFFF" stroke="#E7ECF2"/>
+  <rect x="470" y="486" width="24" height="24" rx="7" fill="#EF7E5A" fill-opacity="0.12"/>
+  <text x="482" y="502" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#EF7E5A">PDF</text>
+  <text x="504" y="497" font-family="Inter, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#1B2128">CSE311_Lab4_Tanvir.pdf</text>
+  <text x="504" y="511" font-family="ui-monospace, monospace" font-size="10" fill="#8B96A6">1.4 MB · Private S3</text>
+
+  <!-- Capsule Message Composer -->
+  <rect x="406" y="636" width="456" height="48" rx="24" fill="#F4F7FA"/>
+  <circle cx="430" cy="660" r="15" fill="#E2E8F0"/>
+  <text x="430" y="665" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" font-weight="500" fill="#5C6776">+</text>
+  <text x="458" y="664" font-family="Inter, -apple-system, sans-serif" font-size="12.5" fill="#8B96A6">Write a message...</text>
+  <circle cx="804" cy="660" r="14" fill="#FFFFFF"/>
+  <text x="804" y="664" text-anchor="middle" font-size="13">😊</text>
+  <circle cx="838" cy="660" r="16" fill="#EF7E5A" fill-opacity="0.16"/>
+  <path d="M832 660l12-5-3 11-3-4-6-2z" fill="#EF7E5A"/>
+
+  <!-- COLUMN 4: Pure-White Shared Media & Academic Profile -->
+  <rect x="896" y="18" width="286" height="684" rx="24" fill="#FFFFFF" filter="url(#cardShadow)"/>
+
+  <!-- Videos Section -->
+  <text x="918" y="54" font-family="Inter, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#5C6776">Videos &amp; Audio (2)</text>
+  <rect x="918" y="68" width="116" height="106" rx="18" fill="#F4F7FA"/>
+  <rect x="930" y="80" width="28" height="28" rx="9" fill="#FFFFFF"/>
+  <path d="M941 90l7 4-7 4v-8z" fill="#5C6776"/>
+  <text x="930" y="138" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1B2128">Indexing_Demo.mp4</text>
+  <text x="930" y="156" font-family="ui-monospace, monospace" font-size="9.5" fill="#8B96A6">14.2 MB</text>
+
+  <rect x="1044" y="68" width="116" height="106" rx="18" fill="#F4F7FA"/>
+  <rect x="1056" y="80" width="28" height="28" rx="9" fill="#FFFFFF"/>
+  <path d="M1067 90l7 4-7 4v-8z" fill="#5C6776"/>
+  <text x="1056" y="138" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1B2128">BTree_Walk.mp4</text>
+  <text x="1056" y="156" font-family="ui-monospace, monospace" font-size="9.5" fill="#8B96A6">8.6 MB</text>
+
+  <!-- Images Section -->
+  <text x="918" y="206" font-family="Inter, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#5C6776">Images (4)</text>
+  <rect x="918" y="220" width="116" height="92" rx="18" fill="url(#img1)"/>
+  <rect x="1044" y="220" width="116" height="92" rx="18" fill="url(#img2)"/>
+  <rect x="918" y="322" width="116" height="92" rx="18" fill="url(#img3)"/>
+  <rect x="1044" y="322" width="116" height="92" rx="18" fill="url(#img4)"/>
+  <text x="930" y="298" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#1B2128">ER_Diagram.png</text>
+  <text x="1056" y="298" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#1B2128">QueryPlan.png</text>
+
+  <!-- Files Section -->
+  <text x="918" y="446" font-family="Inter, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#5C6776">Files (3)</text>
+  <rect x="918" y="460" width="242" height="46" rx="16" fill="#F4F7FA"/>
+  <text x="934" y="481" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#1B2128">CSE311_Syllabus_Fall26.pdf</text>
+  <text x="934" y="496" font-family="ui-monospace, monospace" font-size="10" fill="#8B96A6">2.1 MB</text>
+
+  <rect x="918" y="514" width="242" height="46" rx="16" fill="#F4F7FA"/>
+  <text x="934" y="535" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#1B2128">Midterm_Room_List.pdf</text>
+  <text x="934" y="550" font-family="ui-monospace, monospace" font-size="10" fill="#8B96A6">640 KB</text>
+
+  <!-- Academic Profile Card -->
+  <line x1="918" y1="578" x2="1160" y2="578" stroke="#E7ECF2" stroke-width="1"/>
+  <text x="918" y="600" font-family="Inter, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#5C6776">Academic Profile</text>
+  <rect x="918" y="612" width="242" height="72" rx="18" fill="#F4F7FA"/>
+  <text x="934" y="634" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#1B2128">Associate Professor · Dept of CSE</text>
+  <text x="934" y="652" font-family="Inter, sans-serif" font-size="11" fill="#5C6776">Office: AB4-608 · Daffodil Intl. Univ.</text>
+  <rect x="934" y="660" width="66" height="16" rx="8" fill="#EF7E5A" fill-opacity="0.14"/>
+  <text x="967" y="671" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#EF7E5A">CSE311</text>
+</svg>

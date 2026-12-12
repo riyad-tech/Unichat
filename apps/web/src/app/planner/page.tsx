@@ -24,7 +24,9 @@ import {
   Input,
   LoadingSkeleton,
   Modal,
+  PageHeader,
   Select,
+  Tabs,
   Textarea,
   cn,
 } from '@/components/ui/Primitives';
@@ -371,44 +373,35 @@ export default function PlannerPage() {
   return (
     <AppShell>
       <div className="space-y-5">
-        {/* Header & Primary Controls */}
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">{t.planner.title}</h1>
-            <p className="mt-0.5 text-xs text-[var(--uc-text-secondary)]">{t.planner.subtitle}</p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="secondary" size="sm" onClick={() => void openReminderPreferences()}>
-              <Bell className="h-3.5 w-3.5" />
-              {t.planner.reminderSettings}
-            </Button>
-            <Button size="sm" onClick={() => setCreateOpen(true)}>
-              <Plus className="h-3.5 w-3.5" />
-              {t.planner.addPersonalEvent}
-            </Button>
-          </div>
-        </div>
+        <PageHeader
+          title={t.planner.title}
+          subtitle={t.planner.subtitle}
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="secondary" size="sm" onClick={() => void openReminderPreferences()}>
+                <Bell className="h-3.5 w-3.5" />
+                {t.planner.reminderSettings}
+              </Button>
+              <Button size="sm" onClick={() => setCreateOpen(true)}>
+                <Plus className="h-3.5 w-3.5" />
+                {t.planner.addPersonalEvent}
+              </Button>
+            </div>
+          }
+        />
 
         {/* Toolbar: View Switcher, Date Nav, Timezone */}
-        <Card className="flex flex-col gap-3 p-3.5 md:flex-row md:items-center md:justify-between">
-          <div className="inline-flex rounded-xl border border-[var(--uc-border)] bg-[var(--uc-surface-subtle)]/70 p-1">
-            {(['monthly', 'weekly', 'daily', 'agenda'] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                onClick={() => setView(v)}
-                className={cn(
-                  'rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
-                  view === v
-                    ? 'bg-[var(--uc-brand)] text-white'
-                    : 'text-[var(--uc-text-secondary)] hover:text-[var(--uc-text)]',
-                )}
-              >
-                {t.planner[v]}
-              </button>
-            ))}
-          </div>
+        <Card className="flex flex-col gap-3 p-3 md:flex-row md:items-center md:justify-between">
+          <Tabs
+            active={view}
+            onChange={(k) => setView(k as CalendarViewMode)}
+            items={[
+              { key: 'monthly', label: t.planner.monthly },
+              { key: 'weekly', label: t.planner.weekly },
+              { key: 'daily', label: t.planner.daily },
+              { key: 'agenda', label: t.planner.agenda },
+            ]}
+          />
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1">

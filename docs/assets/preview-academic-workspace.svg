@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" fill="none">
+  <defs>
+    <filter id="s" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#1B2128" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Soft Mist Backdrop -->
+  <rect width="1200" height="660" rx="28" fill="#EEF2F6"/>
+
+  <!-- Left Slim Rail -->
+  <rect x="18" y="18" width="64" height="624" rx="24" fill="#FFFFFF" filter="url(#s)"/>
+  <circle cx="50" cy="56" r="19" fill="#20242A"/>
+  <path d="M41 51c0-3.3 2.7-6 6-6h6c3.3 0 6 2.7 6 6v5c0 3.3-2.7 6-6 6h-3l-5 4v-4h-1c-1.7 0-3-1.3-3-3v-8z" fill="#FFFFFF"/>
+  <rect x="18" y="206" width="3.5" height="20" rx="2" fill="#20242A"/>
+  <circle cx="50" cy="216" r="19" fill="#20242A"/>
+  <rect x="44" y="210" width="12" height="12" rx="3" stroke="#FFFFFF" stroke-width="1.8"/>
+  <circle cx="50" cy="268" r="17" fill="#F4F7FA"/>
+  <circle cx="50" cy="320" r="17" fill="#F4F7FA"/>
+  <circle cx="50" cy="372" r="17" fill="#F4F7FA"/>
+  <circle cx="50" cy="424" r="17" fill="#F4F7FA"/>
+  <circle cx="50" cy="602" r="18" fill="#E3F2FD"/>
+  <text x="50" y="606" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1D6FA5">TA</text>
+
+  <!-- Top Utility Pills -->
+  <rect x="102" y="22" width="164" height="34" rx="17" fill="#FFFFFF" filter="url(#s)"/>
+  <circle cx="120" cy="39" r="4" fill="#EF7E5A"/>
+  <text x="132" y="43" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1B2128">DIU · Student Portal</text>
+
+  <rect x="920" y="22" width="180" height="34" rx="17" fill="#FFFFFF" filter="url(#s)"/>
+  <text x="938" y="43" font-family="Inter, sans-serif" font-size="11.5" fill="#8B96A6">Quick jump...</text>
+  <rect x="1062" y="30" width="28" height="18" rx="5" fill="#F4F7FA" stroke="#D5DDE7"/>
+  <text x="1076" y="42" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#5C6776">⌘K</text>
+
+  <rect x="1110" y="22" width="68" height="34" rx="17" fill="#FFFFFF" filter="url(#s)"/>
+  <text x="1144" y="43" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#1B2128">বাংলা</text>
+
+  <!-- Page Header -->
+  <text x="104" y="96" font-family="Inter, -apple-system, sans-serif" font-size="22" font-weight="600" fill="#1B2128">Good evening, Tanvir</text>
+  <text x="104" y="116" font-family="Inter, -apple-system, sans-serif" font-size="12.5" fill="#5C6776">Daffodil International University · Dept. of CSE · Batch 61 · Section 61_A</text>
+
+  <!-- Hairline 4-Metric KPI Rail -->
+  <rect x="102" y="136" width="1076" height="82" rx="20" fill="#FFFFFF" filter="url(#s)"/>
+  <line x1="371" y1="136" x2="371" y2="218" stroke="#E7ECF2"/>
+  <line x1="640" y1="136" x2="640" y2="218" stroke="#E7ECF2"/>
+  <line x1="909" y1="136" x2="909" y2="218" stroke="#E7ECF2"/>
+
+  <text x="126" y="164" font-family="Inter, sans-serif" font-size="11.5" fill="#8B96A6">Today's classes</text>
+  <text x="126" y="198" font-family="ui-monospace, monospace" font-size="24" font-weight="600" fill="#1B2128">3</text>
+  <text x="150" y="198" font-family="Inter, sans-serif" font-size="11.5" fill="#16A34A">Next in 25m</text>
+
+  <text x="395" y="164" font-family="Inter, sans-serif" font-size="11.5" fill="#8B96A6">Assignments to do</text>
+  <text x="395" y="198" font-family="ui-monospace, monospace" font-size="24" font-weight="600" fill="#EF7E5A">2</text>
+  <text x="418" y="198" font-family="Inter, sans-serif" font-size="11.5" fill="#5C6776">1 graded (92%)</text>
+
+  <text x="664" y="164" font-family="Inter, sans-serif" font-size="11.5" fill="#8B96A6">Urgent notices</text>
+  <text x="664" y="198" font-family="ui-monospace, monospace" font-size="24" font-weight="600" fill="#E11D48">1</text>
+  <text x="688" y="198" font-family="Inter, sans-serif" font-size="11.5" fill="#5C6776">Midterm schedule</text>
+
+  <text x="933" y="164" font-family="Inter, sans-serif" font-size="11.5" fill="#8B96A6">Unread messages</text>
+  <text x="933" y="198" font-family="ui-monospace, monospace" font-size="24" font-weight="600" fill="#1B2128">4</text>
+  <text x="958" y="198" font-family="Inter, sans-serif" font-size="11.5" fill="#3498DB">Dr. Farhana online</text>
+
+  <!-- LEFT 7-COL: Routine + Assignments & Submissions -->
+  <rect x="102" y="236" width="676" height="186" rx="22" fill="#FFFFFF" filter="url(#s)"/>
+  <text x="126" y="268" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#1B2128">Today's Class Routine</text>
+  <rect x="658" y="250" width="96" height="24" rx="12" fill="#22C55E" fill-opacity="0.12"/>
+  <text x="706" y="266" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#15803D">● Live Track</text>
+
+  <rect x="126" y="286" width="628" height="52" rx="15" fill="#F4F7FA"/>
+  <text x="144" y="308" font-family="ui-monospace, monospace" font-size="12" font-weight="600" fill="#EF7E5A">09:00 – 10:30</text>
+  <text x="260" y="308" font-family="Inter, sans-serif" font-size="12.5" font-weight="600" fill="#1B2128">CSE311 · Database Management Systems</text>
+  <text x="260" y="326" font-family="Inter, sans-serif" font-size="11" fill="#8B96A6">Dr. Farhana Rahman · Room AB4-502 · Section 61_A</text>
+  <rect x="656" y="300" width="84" height="24" rx="12" fill="#22C55E" fill-opacity="0.14"/>
+  <text x="698" y="316" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#15803D">In progress</text>
+
+  <rect x="126" y="348" width="628" height="52" rx="15" fill="#FFFFFF" stroke="#E7ECF2"/>
+  <text x="144" y="370" font-family="ui-monospace, monospace" font-size="12" font-weight="600" fill="#5C6776">11:00 – 12:30</text>
+  <text x="260" y="370" font-family="Inter, sans-serif" font-size="12.5" font-weight="600" fill="#1B2128">CSE312 · Database Lab (Query Tuning)</text>
+  <text x="260" y="388" font-family="Inter, sans-serif" font-size="11" fill="#8B96A6">Lab 304 · Building AB4 · Next class in 25m</text>
+
+  <!-- Assignments & Grading Card -->
+  <rect x="102" y="438" width="676" height="202" rx="22" fill="#FFFFFF" filter="url(#s)"/>
+  <text x="126" y="470" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#1B2128">Assignments, Quizzes &amp; Grading</text>
+
+  <rect x="126" y="488" width="628" height="64" rx="16" fill="#F4F7FA"/>
+  <rect x="142" y="502" width="76" height="20" rx="10" fill="#EF7E5A" fill-opacity="0.14"/>
+  <text x="180" y="515" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#EF7E5A">Lab Report</text>
+  <text x="228" y="516" font-family="Inter, sans-serif" font-size="12.5" font-weight="600" fill="#1B2128">Lab 4: Query Optimization &amp; B+ Tree Plans</text>
+  <text x="142" y="538" font-family="ui-monospace, monospace" font-size="10.5" fill="#8B96A6">CSE311 · Due in 18h 20m · Max 25 pts · PDF + Notes</text>
+  <rect x="640" y="504" width="98" height="32" rx="16" fill="#20242A"/>
+  <text x="689" y="524" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#FFFFFF">Submit Work</text>
+
+  <rect x="126" y="562" width="628" height="60" rx="16" fill="#22C55E" fill-opacity="0.08" stroke="#22C55E" stroke-opacity="0.22"/>
+  <text x="142" y="586" font-family="Inter, sans-serif" font-size="12.5" font-weight="600" fill="#1B2128">Assignment 2: Relational Algebra &amp; Normalization</text>
+  <text x="142" y="606" font-family="Inter, sans-serif" font-size="11" fill="#15803D">Teacher feedback: "Excellent 3NF decomposition and clean ER diagram."</text>
+  <rect x="652" y="578" width="86" height="26" rx="13" fill="#22C55E" fill-opacity="0.18"/>
+  <text x="695" y="595" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#15803D">18.5 / 20</text>
+
+  <!-- RIGHT 5-COL: Smart Academic Notice Center -->
+  <rect x="794" y="236" width="384" height="404" rx="22" fill="#FFFFFF" filter="url(#s)"/>
+  <text x="818" y="268" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#1B2128">Smart Notice Center</text>
+  <text x="818" y="286" font-family="Inter, sans-serif" font-size="11" fill="#8B96A6">Auto-aggregated from all joined course groups</text>
+
+  <!-- Notice 1 -->
+  <rect x="816" y="306" width="340" height="98" rx="16" fill="#F4F7FA"/>
+  <rect x="832" y="320" width="58" height="19" rx="9.5" fill="#E11D48" fill-opacity="0.14"/>
+  <text x="861" y="333" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#E11D48">Urgent</text>
+  <rect x="898" y="320" width="56" height="19" rx="9.5" fill="#2563EB" fill-opacity="0.12"/>
+  <text x="926" y="333" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="600" fill="#2563EB">CSE311</text>
+  <text x="832" y="358" font-family="Inter, sans-serif" font-size="12.5" font-weight="600" fill="#1B2128">Midterm Exam Schedule &amp; Room List</text>
+  <text x="832" y="376" font-family="Inter, sans-serif" font-size="11" fill="#5C6776">Covers Chapters 1–5 · Bring university ID card</text>
+  <text x="832" y="394" font-family="ui-monospace, monospace" font-size="10" font-weight="600" fill="#EF7E5A">⏱ Due in 2d 4h · Synced to Planner</text>
+
+  <!-- Notice 2 -->
+  <rect x="816" y="416" width="340" height="94" rx="16" fill="#FFFFFF" stroke="#E7ECF2"/>
+  <rect x="832" y="430" width="46" height="19" rx="9.5" fill="#EF7E5A" fill-opacity="0.14"/>
+  <text x="855" y="443" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#EF7E5A">Quiz</text>
+  <text x="832" y="468" font-family="Inter, sans-serif" font-size="12.5" font-weight="600" fill="#1B2128">Quiz 3: Indexing &amp; Transactions</text>
+  <text x="832" y="486" font-family="Inter, sans-serif" font-size="11" fill="#5C6776">15 mins in-class quiz · Reminders: 24h, 3h, 30m</text>
+
+  <!-- Progress Bar Footer -->
+  <text x="818" y="546" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1B2128">Semester Task Completion</text>
+  <text x="1156" y="546" text-anchor="end" font-family="ui-monospace, monospace" font-size="12" font-weight="600" fill="#EF7E5A">78%</text>
+  <rect x="818" y="560" width="338" height="10" rx="5" fill="#F4F7FA"/>
+  <rect x="818" y="560" width="264" height="10" rx="5" fill="#EF7E5A"/>
+  <text x="818" y="592" font-family="Inter, sans-serif" font-size="11" fill="#8B96A6">7 of 9 academic deadlines completed on time</text>
+</svg>

@@ -23,6 +23,7 @@ import {
   Card,
   ErrorBanner,
   LoadingSkeleton,
+  PageHeader,
   cn,
 } from '@/components/ui/Primitives';
 import { apiRequest, ApiClientError } from '@/lib/api/client';
@@ -60,6 +61,11 @@ export default function ProfilePage() {
   const [sessions, setSessions] = useState<ActiveSessionItem[]>([]);
   const [devices, setDevices] = useState<RegisteredDeviceItem[]>([]);
   const [savingPrefs, setSavingPrefs] = useState(false);
+  const [lastSeenVisibility, setLastSeenVisibility] = useState<'everyone' | 'university' | 'nobody'>('university');
+  const [availabilityStatus, setAvailabilityStatus] = useState<'available' | 'in_class' | 'office_hours' | 'busy'>('available');
+  const [savingPrivacy, setSavingPrivacy] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
 
   const loadAccountSecurity = useCallback(async () => {
     if (!token) {
@@ -78,6 +84,21 @@ export default function ProfilePage() {
       setPreferences(prefRes.data);
       setSessions(sessRes.data);
       setDevices(devRes.data);
+
+      if (activeUniversityId) {
+        try {
+          const privRes = await apiRequest<{
+            last_seen_visibility: 'everyone' | 'university' | 'nobody';
+            availability_status: 'available' | 'in_class' | 'office_hours' | 'busy';
+          }>('/presence/privacy', opts);
+          if (privRes.data) {
+            setLastSeenVisibility(privRes.data.last_seen_visibility);
+            setAvailabilityStatus(privRes.data.availability_status);
+          }
+        } catch {
+          // optional if membership pending
+        }
+      }
     } catch (err) {
       setError(
         err instanceof ApiClientError ? err.message : 'Unable to load profile security settings.',
@@ -90,6 +111,54 @@ export default function ProfilePage() {
   useEffect(() => {
     void loadAccountSecurity();
   }, [loadAccountSecurity]);
+
+  const savePresencePrivacy = async () => {
+    if (!token || !activeUniversityId) return;
+    setSavingPrivacy(true);
+    setError(null);
+    try {
+      await apiRequest('/presence/privacy', {
+        method: 'PATCH',
+        token,
+        universityId: activeUniversityId,
+        body: {
+          last_seen_visibility: lastSeenVisibility,
+          availability_status: availabilityStatus,
+        },
+      });
+      setStatusMessage('Presence & last seen privacy updated.');
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Unable to save privacy settings.');
+    } finally {
+      setSavingPrivacy(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (!token || !deletePassword.trim()) return;
+    if (
+      !window.confirm(
+        'Permanently delete your UniChat account? All sessions and push devices will be revoked and personal details anonymized.',
+      )
+    ) {
+      return;
+    }
+    setDeletingAccount(true);
+    setError(null);
+    try {
+      await apiRequest('/auth/account', {
+        method: 'DELETE',
+        token,
+        body: { password: deletePassword },
+      });
+      await signOut();
+      router.replace('/login');
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Unable to delete account.');
+    } finally {
+      setDeletingAccount(false);
+    }
+  };
 
   const togglePref = (
     category: string,
@@ -181,13 +250,10 @@ export default function ProfilePage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight">{t.profile.title}</h1>
-          <p className="mt-0.5 text-xs text-[var(--uc-text-secondary)]">
-            Manage your personal profile, multi-university memberships, verification status,
-            notifications, privacy, language, and theme.
-          </p>
-        </div>
+        <PageHeader
+          title={t.profile.title}
+          subtitle="Manage your personal profile, multi-university memberships, verification status, notifications, privacy, language, and theme."
+        />
 
         {error ? (
           <ErrorBanner
@@ -312,6 +378,55 @@ export default function ProfilePage() {
                     </button>
                   </div>
                 </div>
+              </div>
+            </Card>
+
+            {/* Presence & Last Seen Privacy */}
+            <Card className="p-5">
+              <h2 className="mb-3 text-sm font-semibold">Presence &amp; Last Seen Privacy</h2>
+              <div className="space-y-3 text-xs">
+                <div>
+                  <label className="mb-1 block font-medium text-[var(--uc-text-secondary)]">
+                    Who can see my online &amp; last active time
+                  </label>
+                  <select
+                    value={lastSeenVisibility}
+                    onChange={(e) =>
+                      setLastSeenVisibility(e.target.value as 'everyone' | 'university' | 'nobody')
+                    }
+                    className="h-9 w-full rounded-xl border border-[var(--uc-border)] bg-[var(--uc-surface-subtle)] px-3 text-xs font-medium"
+                  >
+                    <option value="everyone">Everyone</option>
+                    <option value="university">My University Only</option>
+                    <option value="nobody">Nobody (Hide Last Seen)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium text-[var(--uc-text-secondary)]">
+                    Availability Status
+                  </label>
+                  <select
+                    value={availabilityStatus}
+                    onChange={(e) =>
+                      setAvailabilityStatus(
+                        e.target.value as 'available' | 'in_class' | 'office_hours' | 'busy',
+                      )
+                    }
+                    className="h-9 w-full rounded-xl border border-[var(--uc-border)] bg-[var(--uc-surface-subtle)] px-3 text-xs font-medium"
+                  >
+                    <option value="available">Available</option>
+                    <option value="in_class">In Class</option>
+                    <option value="office_hours">Office Hours</option>
+                    <option value="busy">Busy</option>
+                  </select>
+                </div>
+                <Button
+                  size="sm"
+                  disabled={savingPrivacy || !activeUniversityId}
+                  onClick={() => void savePresencePrivacy()}
+                >
+                  {savingPrivacy ? t.common.loading : t.common.save}
+                </Button>
               </div>
             </Card>
           </div>
@@ -562,6 +677,34 @@ export default function ProfilePage() {
                   ) : null}
                 </div>
               )}
+            </Card>
+
+            {/* Account Deletion (App Store / GDPR Compliance) */}
+            <Card className="border-red-200 p-5 dark:border-red-900/60">
+              <h2 className="text-sm font-semibold text-red-700 dark:text-red-400">
+                Delete Account
+              </h2>
+              <p className="mt-1 text-xs text-[var(--uc-text-secondary)]">
+                Permanently deactivate your UniChat identity, revoke all active sessions and push
+                devices, and anonymize personal profile details. Enter your password to confirm.
+              </p>
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                <input
+                  type="password"
+                  value={deletePassword}
+                  onChange={(e) => setDeletePassword(e.target.value)}
+                  placeholder="Confirm current password"
+                  className="h-9 flex-1 rounded-xl border border-[var(--uc-border)] bg-[var(--uc-surface-subtle)] px-3 text-xs focus:border-red-500 focus:outline-none"
+                />
+                <Button
+                  variant="danger"
+                  size="sm"
+                  disabled={deletingAccount || !deletePassword.trim()}
+                  onClick={() => void handleDeleteAccount()}
+                >
+                  {deletingAccount ? t.common.loading : 'Delete Account'}
+                </Button>
+              </div>
             </Card>
           </div>
         </div>

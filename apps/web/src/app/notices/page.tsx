@@ -25,6 +25,7 @@ import {
   Input,
   LoadingSkeleton,
   Modal,
+  PageHeader,
   cn,
 } from '@/components/ui/Primitives';
 import { CountdownBadge } from '@/components/ui/CountdownBadge';
@@ -170,15 +171,13 @@ function NoticeCenterContent() {
 
   return (
     <AppShell>
-      <div className="space-y-5">
-        {/* Header */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">{t.notices.title}</h1>
-            <p className="mt-0.5 text-xs text-[var(--uc-text-secondary)]">{t.notices.subtitle}</p>
-          </div>
-          <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--uc-text-muted)]" />
+      <div className="space-y-6">
+        <PageHeader
+          title={t.notices.title}
+          subtitle={t.notices.subtitle}
+          actions={
+            <div className="relative w-full sm:w-72">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--uc-text-muted)]" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -186,7 +185,8 @@ function NoticeCenterContent() {
               className="pl-9"
             />
           </div>
-        </div>
+          }
+        />
 
         {/* 13 Smart Category & State Filters */}
         <div className="flex gap-1.5 overflow-x-auto pb-1">

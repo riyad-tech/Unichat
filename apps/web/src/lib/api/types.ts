@@ -60,10 +60,42 @@ export interface AcademicGroup {
   } | null;
 }
 
+export interface PresenceSnapshot {
+  status: 'online' | 'away' | 'offline' | string;
+  is_online: boolean;
+  last_seen_at: string | null;
+  last_seen_label: string;
+  availability_status: string;
+  active_connections: number;
+  hidden_by_privacy?: boolean;
+}
+
+export interface SharedCourseContext {
+  code: string | null;
+  title: string | null;
+  section_code: string;
+  offering_id?: string;
+  room_code?: string | null;
+}
+
 export interface ConversationParticipantSummary {
   membership_id: string;
+  user_id?: string;
   name: string | null;
   avatar_file_id: string | null;
+  role?: string;
+  department?: {
+    id: string;
+    code: string;
+    name: string;
+    short_name?: string | null;
+  } | null;
+  designation?: string | null;
+  student_id?: string | null;
+  batch_code?: string | null;
+  section_code?: string | null;
+  shared_courses?: SharedCourseContext[];
+  presence?: PresenceSnapshot | null;
 }
 
 export interface ConversationSummary {
@@ -82,6 +114,7 @@ export interface ConversationSummary {
   unread_count: number;
   is_muted: boolean;
   is_pinned: boolean;
+  is_archived?: boolean;
   last_read_message_id: string | null;
   last_message: {
     id: string;
@@ -109,6 +142,20 @@ export interface ChatReaction {
   message_id: string;
   membership_id: string;
   emoji: string;
+  membership?: {
+    id: string;
+    user?: {
+      id: string;
+      name: string;
+    } | null;
+  } | null;
+}
+
+export interface ReactionSummaryItem {
+  emoji: string;
+  count: number;
+  membership_ids: string[];
+  users: Array<{ membership_id: string; name: string | null }>;
 }
 
 export interface ChatMessage {
@@ -117,6 +164,7 @@ export interface ChatMessage {
   sender_membership_id: string;
   message_type: string;
   body: string | null;
+  metadata_json?: Record<string, unknown> | null;
   reply_to_message_id: string | null;
   is_pinned: boolean;
   edited_at: string | null;
@@ -124,6 +172,7 @@ export interface ChatMessage {
   read_receipts_count?: number;
   sender?: {
     id: string;
+    primary_role?: { id: string; slug: string } | null;
     user?: {
       id: string;
       name: string;
@@ -135,9 +184,144 @@ export interface ChatMessage {
     sender_membership_id: string;
     body: string | null;
     message_type: string;
+    sender?: {
+      user?: { id: string; name: string } | null;
+    } | null;
   } | null;
   attachments?: ChatAttachment[];
   reactions?: ChatReaction[];
+  reactions_summary?: ReactionSummaryItem[];
+}
+
+export interface AuthorizedContactTeacher {
+  membership_id: string;
+  user_id: string;
+  name: string | null;
+  avatar_file_id: string | null;
+  role: string;
+  designation: string | null;
+  office_room: string | null;
+  office_hours: Record<string, unknown> | null;
+  department: { id: string; code: string; name: string; short_name?: string | null } | null;
+  courses: SharedCourseContext[];
+  conversation_id: string | null;
+  presence: PresenceSnapshot | null;
+}
+
+export interface ConversationProfileResponse {
+  type: 'direct' | 'group';
+  conversation_id: string;
+  preferences: {
+    is_pinned: boolean;
+    is_muted: boolean;
+    is_archived: boolean;
+  };
+  peer?: {
+    membership_id: string;
+    user_id: string;
+    name: string | null;
+    avatar_file_id: string | null;
+    role: string;
+    university?: { id: string; code: string; name: string; short_name: string | null } | null;
+    presence: PresenceSnapshot | null;
+    availability_status: string;
+    shared_courses: SharedCourseContext[];
+    is_blocked_by_me: boolean;
+    has_blocked_me: boolean;
+    teacher?: {
+      designation: string;
+      department: { id: string; code: string; name: string; short_name: string | null } | null;
+      office_room: string | null;
+      office_hours: Record<string, unknown> | null;
+      specialization: string | null;
+      official_email: string | null;
+      courses_taught: SharedCourseContext[];
+    };
+    student?: {
+      department: { id: string; code: string; name: string; short_name: string | null } | null;
+      program: { id: string; code: string; name: string } | null;
+      batch_code: string | null;
+      section_code: string | null;
+      student_id: string | null;
+      academic_status: string;
+    };
+  };
+  group?: {
+    id: string;
+    name: string;
+    type: string;
+    description: string | null;
+    is_read_only: boolean;
+    member_count: number;
+    department?: { id: string; code: string; name: string } | null;
+    course?: { id: string; code: string; title: string } | null;
+  };
+  members?: Array<{
+    membership_id: string;
+    name: string | null;
+    role: string;
+    presence: PresenceSnapshot | null;
+  }>;
+  shared_attachments: Array<{
+    id: string;
+    message_id: string;
+    file_object_id: string;
+    original_name: string | null;
+    mime_type: string | null;
+    size_bytes: number | null;
+    created_at: string | null;
+  }>;
+}
+
+export interface RoutineEntryItem {
+  id: string;
+  academic_routine_id: string;
+  routine_title: string | null;
+  semester: { id: string; code: string; name: string } | null;
+  course_offering_id: string;
+  course: { id: string; code: string; title: string; credits?: number } | null;
+  section_code: string;
+  day_of_week: string;
+  start_time: string;
+  end_time: string;
+  start_minutes: number;
+  end_minutes: number;
+  duration_minutes: number;
+  room_number: string;
+  building: string | null;
+  entry_type: string;
+  notes: string | null;
+  teacher: {
+    membership_id: string;
+    name: string | null;
+    designation: string | null;
+    office_room: string | null;
+  };
+  remaining_minutes?: number;
+  starts_in_minutes?: number;
+  day_offset?: number;
+}
+
+export interface RoutineBreakItem {
+  after_entry_id: string;
+  before_entry_id: string;
+  start_time: string;
+  end_time: string;
+  duration_minutes: number;
+}
+
+export interface RoutineTimetableResponse {
+  display_timezone: string;
+  server_now_utc: string;
+  today_day: string;
+  current_time_local: string;
+  current_class: RoutineEntryItem | null;
+  next_class: RoutineEntryItem | null;
+  today_classes: RoutineEntryItem[];
+  weekly_grid: Record<string, RoutineEntryItem[]>;
+  breaks_by_day: Record<string, RoutineBreakItem[]>;
+  total_classes: number;
+  entries: RoutineEntryItem[];
 }
 
 export interface NoticeAttachment {
