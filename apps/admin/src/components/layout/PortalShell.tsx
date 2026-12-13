@@ -28,6 +28,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAdminAuth } from '@/providers/AdminAuthProvider';
+import { IS_DEMO_MODE } from '@/lib/api/client';
 import { AvatarBadge, Badge, Button, Card, Keycap, cn } from '@/components/ui/Primitives';
 import { UniChatLogo } from '@/components/ui/UniChatLogo';
 
@@ -362,6 +363,15 @@ export function PortalShell({
                         {p.key === portal ? <span className="text-[10px]">Current</span> : null}
                       </Link>
                     ))}
+                    {IS_DEMO_MODE ? (
+                      <a
+                        href={`${(process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/admin\/?$/, '')}/`}
+                        className="flex items-center justify-between rounded-xl px-3 py-1.5 text-xs font-medium text-[var(--uc-text)] hover:bg-[var(--uc-surface-subtle)]"
+                      >
+                        <span>Student Web App</span>
+                        <span className="text-[10px] text-[var(--uc-brand)]">Open →</span>
+                      </a>
+                    ) : null}
                   </div>
                 ) : null}
 

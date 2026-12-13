@@ -51,7 +51,7 @@ export async function sendPresenceHeartbeat(
 }
 
 export function sendPresenceDisconnectBeacon(token: string, universityId: string): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || process.env.NEXT_PUBLIC_DEMO_MODE === 'true') return;
   const apiBase =
     process.env.NEXT_PUBLIC_API_BASE_URL ??
     (window.location.hostname === 'localhost'

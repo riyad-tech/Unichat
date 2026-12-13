@@ -8,22 +8,37 @@ const securityHeaders = [
   { key: 'X-DNS-Prefetch-Control', value: 'off' },
 ];
 
+const isStaticExport = process.env.STATIC_EXPORT === 'true';
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  ...(isStaticExport
+    ? {
+        output: 'export',
+        trailingSlash: true,
+        images: { unoptimized: true },
+        ...(basePath ? { basePath, assetPrefix: basePath } : {}),
+      }
+    : {}),
   transpilePackages: [
     '@unichat/api-types',
     '@unichat/design-tokens',
     '@unichat/shared-config',
   ],
-  async headers() {
-    return [
-      {
-        source: '/(.*)',
-        headers: securityHeaders,
-      },
-    ];
-  },
+  ...(!isStaticExport
+    ? {
+        async headers() {
+          return [
+            {
+              source: '/(.*)',
+              headers: securityHeaders,
+            },
+          ];
+        },
+      }
+    : {}),
 };
 
 export default nextConfig;

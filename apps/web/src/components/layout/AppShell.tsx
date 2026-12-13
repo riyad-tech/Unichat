@@ -26,7 +26,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '@/providers/AppProviders';
-import { apiPaginatedRequest, apiRequest } from '@/lib/api/client';
+import { apiPaginatedRequest, apiRequest, IS_DEMO_MODE } from '@/lib/api/client';
 import type { UserNotificationItem } from '@/lib/api/types';
 import { AvatarBadge, Badge, Button, Keycap, cn } from '@/components/ui/Primitives';
 import { UniChatLogo } from '@/components/ui/UniChatLogo';
@@ -449,6 +449,35 @@ export function AppShell({ children, fullBleed = false }: AppShellProps) {
                         </option>
                       ))}
                     </select>
+                  </div>
+                ) : null}
+
+                {IS_DEMO_MODE ? (
+                  <div className="border-b border-[var(--uc-border)] py-1.5">
+                    <p className="px-3 pb-1 text-[10.5px] font-medium text-[var(--uc-text-muted)]">
+                      Switch Portal (Live Demo)
+                    </p>
+                    <a
+                      href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/admin/teacher/`}
+                      className="flex items-center justify-between rounded-xl px-3 py-1.5 text-xs font-medium text-[var(--uc-text)] hover:bg-[var(--uc-surface-subtle)]"
+                    >
+                      <span>Teacher Portal</span>
+                      <span className="text-[10px] text-[var(--uc-brand)]">Open →</span>
+                    </a>
+                    <a
+                      href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/admin/university-admin/`}
+                      className="flex items-center justify-between rounded-xl px-3 py-1.5 text-xs font-medium text-[var(--uc-text)] hover:bg-[var(--uc-surface-subtle)]"
+                    >
+                      <span>University Admin</span>
+                      <span className="text-[10px] text-[var(--uc-brand)]">Open →</span>
+                    </a>
+                    <a
+                      href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/admin/super-admin/`}
+                      className="flex items-center justify-between rounded-xl px-3 py-1.5 text-xs font-medium text-[var(--uc-text)] hover:bg-[var(--uc-surface-subtle)]"
+                    >
+                      <span>Super Admin</span>
+                      <span className="text-[10px] text-[var(--uc-brand)]">Open →</span>
+                    </a>
                   </div>
                 ) : null}
 

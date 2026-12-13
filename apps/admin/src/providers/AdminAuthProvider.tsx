@@ -9,7 +9,8 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { apiRequest, ApiClientError } from '@/lib/api/client';
+import { apiRequest, ApiClientError, IS_DEMO_MODE } from '@/lib/api/client';
+import { DEMO_ADMIN_TOKEN } from '@/lib/api/demoApi';
 import {
   sendAdminPresenceDisconnectBeacon,
   sendAdminPresenceHeartbeat,
@@ -148,6 +149,10 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     if (savedToken) {
       setToken(savedToken);
       void fetchMe(savedToken);
+    } else if (IS_DEMO_MODE && window.sessionStorage.getItem('unichat_admin_demo_signed_out') !== '1') {
+      window.localStorage.setItem(TOKEN_KEY, DEMO_ADMIN_TOKEN);
+      setToken(DEMO_ADMIN_TOKEN);
+      void fetchMe(DEMO_ADMIN_TOKEN);
     } else {
       setIsLoading(false);
     }

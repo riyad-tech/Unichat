@@ -20,7 +20,8 @@
   </p>
 
   <p>
-    <a href="https://riyad-tech.github.io/Unichat/"><strong>🚀 Live Interactive Demo</strong></a> •
+    <a href="https://riyad-tech.github.io/Unichat/"><strong>🚀 Live Student App</strong></a> •
+    <a href="https://riyad-tech.github.io/Unichat/admin/teacher/"><strong>👩‍🏫 Live Teacher &amp; Admin Console</strong></a> •
     <a href="#ui-previews">Previews</a> •
     <a href="#key-features">Features</a> •
     <a href="#system-architecture">Architecture</a> •

@@ -9,7 +9,8 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { apiRequest, ApiClientError } from '@/lib/api/client';
+import { apiRequest, ApiClientError, IS_DEMO_MODE } from '@/lib/api/client';
+import { DEMO_WEB_TOKEN } from '@/lib/api/demoApi';
 import { MESSAGES, type Locale, type TranslationDictionary } from '@/lib/i18n/messages';
 import { sendPresenceDisconnectBeacon, sendPresenceHeartbeat } from '@/lib/realtime/presence';
 
@@ -202,6 +203,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
     if (savedToken) {
       setToken(savedToken);
       void fetchProfile(savedToken);
+    } else if (IS_DEMO_MODE && window.sessionStorage.getItem('unichat_demo_signed_out') !== '1') {
+      window.localStorage.setItem(TOKEN_STORAGE_KEY, DEMO_WEB_TOKEN);
+      setToken(DEMO_WEB_TOKEN);
+      void fetchProfile(DEMO_WEB_TOKEN);
     } else {
       setIsLoadingAuth(false);
     }

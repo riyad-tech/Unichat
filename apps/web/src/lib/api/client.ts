@@ -1,5 +1,8 @@
 import type { ApiErrorResponse, ApiResponse, PaginatedResponse } from '@unichat/api-types';
 import { UNICHAT_CONFIG } from '@unichat/shared-config/constants';
+import { handleDemoWebRequest, triggerDemoDownload } from './demoApi';
+
+export const IS_DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
 
 export interface ApiRequestOptions extends Omit<RequestInit, 'headers' | 'body'> {
   universityId?: string | null;
@@ -112,6 +115,10 @@ export async function apiRequest<T>(
   path: string,
   options: ApiRequestOptions = {},
 ): Promise<ApiResponse<T>> {
+  if (IS_DEMO_MODE) {
+    return handleDemoWebRequest<T>(path, options);
+  }
+
   const { universityId: _u, token: _t, idempotencyKey: _i, headers: _h, body, ...init } = options;
   const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
   const method = (init.method ?? 'GET').toUpperCase();
@@ -173,6 +180,11 @@ export async function downloadProtectedFile(
   filename: string,
   options: Pick<ApiRequestOptions, 'token' | 'universityId'>,
 ): Promise<void> {
+  if (IS_DEMO_MODE) {
+    triggerDemoDownload(filename);
+    return;
+  }
+
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   const headers = buildHeaders(options, true);
   const res = await fetch(`${API_BASE_URL}${normalizedPath}`, { headers });
